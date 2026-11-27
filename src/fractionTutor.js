@@ -542,7 +542,12 @@ function solveAddSubMany(items, defaultOp, lang, normalized = '') {
       }),
       visualAfter: buildVisual('single', { num: 4, den: 4 }, null, '4/4 = 1')
     },
-    visual: buildVisual('compare', { num: Math.min(Math.max(0, simpNum), simpDen), den: simpDen }, { num: improperItems[0].num, den: improperItems[0].den }, `${simpNum}/${simpDen}`)
+    visual: {
+      kind: 'many',
+      fractions: improperItems.map((f, idx) => ({ num: f.num, den: f.den, raw: items[idx].raw, op: ops[idx] })),
+      result: { num: simpNum, den: simpDen },
+      label: `${simpNum}/${simpDen}`
+    }
   };
 }
 

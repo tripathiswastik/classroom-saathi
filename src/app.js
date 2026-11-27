@@ -135,6 +135,22 @@ function renderVisual(visual) {
   }
   els.fractionVisual.classList.remove('hidden');
 
+  // Multi-fraction addition visual: one bar per term + result bar
+  if (visual.kind === 'many' && Array.isArray(visual.fractions)) {
+    const altColors = [false, true, false, true, false];
+    visual.fractions.forEach((f, idx) => {
+      const opLabel = idx === 0 ? '' : ` ${f.op} `;
+      const label = `${opLabel}${f.raw}`;
+      els.fractionVisual.appendChild(buildBarRow(label.trim(), f.num, f.den, altColors[idx % altColors.length]));
+    });
+    if (visual.result) {
+      const r = visual.result;
+      const resultLabel = `= ${visual.label || `${r.num}/${r.den}`}`;
+      els.fractionVisual.appendChild(buildBarRow(resultLabel, Math.min(r.num, r.den), r.den, false));
+    }
+    return;
+  }
+
   const p = visual.primary;
   if (p.num <= p.den) {
     els.fractionVisual.appendChild(buildBarRow(visual.secondary ? 'First fraction' : 'Fraction parts', p.num, p.den, false));

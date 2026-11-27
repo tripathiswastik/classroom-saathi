@@ -159,6 +159,12 @@ test('solves all 4 terms in "Give me some of one by 32 + 1 by 6 + 1 by 40 + 1 by
   assert.match(lesson.title, /1\/32 \+ 1\/6 \+ 1\/40 \+ 1\/9/);
   assert.match(lesson.explanation, /1440/);
   assert.match(lesson.explanation, /481\/1440/);
+  // visual must carry all 4 fraction bars
+  assert.equal(lesson.visual.kind, 'many');
+  assert.equal(lesson.visual.fractions.length, 4);
+  assert.equal(lesson.visual.fractions[0].raw, '1/32');
+  assert.equal(lesson.visual.result.num, 481);
+  assert.equal(lesson.visual.result.den, 1440);
 });
 
 test('explains mixed fractions conceptually for "Mix fraction ke baare Mein bataao."', () => {
