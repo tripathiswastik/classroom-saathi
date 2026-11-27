@@ -225,6 +225,29 @@ function hasChainedOrAmbiguousMath(normalized) {
     || /\b(?:by|upon|over|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta)\s+\d+\b/i.test(normalized);
 }
 
+function hasUnparsedNumberRun(normalized) {
+  // ASR sometimes returns a spoken fraction as separate, repeated digits (e.g. "1 4 4 1").
+  // Keep it in the transcript confirmation path instead of treating it as an unrelated question.
+  const withoutFractions = normalized.replace(/\b\d+\s+\d+\s*\/\s*\d+\b/g, ' ')
+    .replace(/\b\d+\s*\/\s*\d+\b/g, ' ');
+  return /\b\d+(?:\s+\d+)+\b/.test(withoutFractions);
+}
+
+function extractWholeQuantity(normalized) {
+  const patterns = [
+    new RegExp(`\\b(?:had|has|have|owns|owned|bought|got|there are|there were|total of)\\s+(${NUM_TOKEN_PATTERN})(?=\\s|[,.?!]|$)`, 'i'),
+    /\bof\s+(\d+)\b/i
+  ];
+  for (const pattern of patterns) {
+    const match = normalized.match(pattern);
+    if (match) {
+      const value = parseNumberToken(match[1]);
+      if (value !== null) return value;
+    }
+  }
+  return null;
+}
+
 /**
  * Checks whether a transcript looks uncertain and needs careful student verification.
  */
@@ -239,6 +262,9 @@ export function assessTranscriptClarity(transcript, confidence = null) {
   const { normalized, items } = extractFractions(text);
   if (hasChainedOrAmbiguousMath(normalized)) {
     return { needsExtraCheck: true, reason: 'chained_fraction' };
+  }
+  if (hasUnparsedNumberRun(normalized)) {
+    return { needsExtraCheck: true, reason: 'unparsed_number_run' };
   }
   const lower = text.toLowerCase();
   const mentionsOp = /(simplify|reduce|lowest|compare|equal|barabar|add|plus|minus|subtract|mixed|improper|jod|ghata|divide|kaat)/i.test(lower);
@@ -305,7 +331,6 @@ function solveZeroDenominator(lang) {
     visual: buildVisual('single', { num: 3, den: 4 }, null, '3/4')
   };
 }
-
 function solveSimplify(frac, lang) {
   const { num, den } = toImproper(frac);
   const divisor = gcd(num, den);
@@ -622,6 +647,97 @@ function solveAddSub(f1, f2, op, lang) {
   };
 }
 
+function solveMultiply(f1, f2, lang, wholeQuantity = null) {
+  const first = toImproper(f1);
+  const second = wholeQuantity === null ? toImproper(f2) : { num: wholeQuantity, den: 1 };
+  const rawNum = first.num * second.num;
+  const rawDen = first.den * second.den;
+  const divisor = gcd(Math.abs(rawNum), rawDen);
+  const answerNum = rawNum / divisor;
+  const answerDen = rawDen / divisor;
+  const answer = answerDen === 1 ? String(answerNum) : `${answerNum}/${answerDen}`;
+  const expression = wholeQuantity === null
+    ? `${f1.raw} × ${f2.raw}`
+    : `${f1.raw} of ${wholeQuantity}`;
+  const calculation = wholeQuantity === null
+    ? `${first.num} × ${second.num} over ${first.den} × ${second.den} = ${rawNum}/${rawDen}`
+    : `${wholeQuantity} × ${f1.raw} = ${rawNum}/${rawDen}`;
+  const simplified = rawDen === answerDen ? '' : ` = ${answer}`;
+  const explanation = localized(lang, {
+    english: wholeQuantity === null
+      ? `To multiply fractions, multiply the top numbers and the bottom numbers: ${calculation}${simplified}.`
+      : `To find ${f1.raw} of ${wholeQuantity}, multiply: ${calculation}${simplified}. So the answer is ${answer}.`,
+    hinglish: wholeQuantity === null
+      ? `Fractions multiply karne ke liye upar wale numbers aur neeche wale numbers multiply karo: ${calculation}${simplified}.`
+      : `${wholeQuantity} ka ${f1.raw} nikalne ke liye multiply karo: ${calculation}${simplified}. Jawab ${answer} hai.`,
+    hindi: wholeQuantity === null
+      ? `भिन्नों को गुणा करने के लिए अंशों को और हरों को गुणा करें: ${calculation}${simplified}।`
+      : `${wholeQuantity} का ${f1.raw} निकालने के लिए गुणा करें: ${calculation}${simplified}। उत्तर ${answer} है।`
+  });
+
+  return {
+    supported: true,
+    topic: 'multiply',
+    language: lang,
+    title: localized(lang, {
+      english: wholeQuantity === null ? `Multiplying ${expression}` : `Finding ${f1.raw} of ${wholeQuantity}`,
+      hinglish: wholeQuantity === null ? `${expression} ko multiply karna` : `${wholeQuantity} ka ${f1.raw} nikalna`,
+      hindi: wholeQuantity === null ? `${expression} का गुणा` : `${wholeQuantity} का ${f1.raw} निकालना`
+    }),
+    explanation,
+    workedExample: localized(lang, wholeQuantity === null ? {
+      english: 'Example: 1/2 of 3/4 means 1/2 × 3/4 = 3/8.',
+      hinglish: 'Example: 3/4 ka 1/2 matlab 1/2 × 3/4 = 3/8.',
+      hindi: 'उदाहरण: 3/4 का 1/2 मतलब 1/2 × 3/4 = 3/8।'
+    } : {
+      english: 'Example: 1/4 of 20 sweets means 20 × 1/4 = 5 sweets.',
+      hinglish: 'Example: 20 sweets ka 1/4 matlab 20 × 1/4 = 5 sweets.',
+      hindi: 'उदाहरण: 20 मिठाइयों का 1/4 यानी 20 × 1/4 = 5 मिठाइयाँ।'
+    }),
+    practice: wholeQuantity === null ? {
+      prompt: localized(lang, {
+        english: 'Your turn: What is 1/2 of 3/4? Give the answer in simplest form.',
+        hinglish: 'Ab aap batao: 3/4 ka 1/2 kitna hai? Simplest form mein batao.',
+        hindi: 'अब आप बताएं: 3/4 का 1/2 कितना है? सरलतम रूप में बताएं।'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 3,
+      expectedDen: 8,
+      hint: localized(lang, {
+        english: 'Multiply 1 × 3 on top and 2 × 4 on the bottom.',
+        hinglish: 'Upar 1 × 3 aur neeche 2 × 4 multiply karo.',
+        hindi: 'ऊपर 1 × 3 और नीचे 2 × 4 का गुणा करें।'
+      }),
+      visualAfter: buildVisual('single', { num: 3, den: 8 }, null, '3/8')
+    } : {
+      prompt: localized(lang, {
+        english: `Your turn: What is 1/2 of ${wholeQuantity}?`,
+        hinglish: `Ab aap batao: ${wholeQuantity} ka 1/2 kitna hai?`,
+        hindi: `अब बताएं: ${wholeQuantity} का 1/2 कितना है?`
+      }),
+      ...(wholeQuantity % 2 === 0
+        ? { expectedType: 'number', expectedNumber: wholeQuantity / 2 }
+        : { expectedType: 'fraction', expectedNum: wholeQuantity, expectedDen: 2 }),
+      hint: localized(lang, {
+        english: `Split ${wholeQuantity} into 2 equal groups.`,
+        hinglish: `${wholeQuantity} ko 2 barabar groups mein baanto.`,
+        hindi: `${wholeQuantity} को 2 बराबर समूहों में बाँटें।`
+      })
+    },
+    visual: {
+      kind: 'many',
+      fractions: wholeQuantity === null
+        ? [
+          { num: first.num, den: first.den, raw: f1.raw },
+          { num: second.num, den: second.den, raw: f2.raw, op: '×' }
+        ]
+        : [{ num: f1.num, den: f1.den, raw: `${f1.raw} of ${wholeQuantity}` }],
+      result: { num: answerNum, den: answerDen },
+      label: answer
+    }
+  };
+}
+
 function solveMixedConversion(frac, lang) {
   if (frac.type === 'mixed') {
     const impNum = frac.whole * frac.den + frac.num;
@@ -881,13 +997,13 @@ function outOfScopeResponse(lang) {
       hindi: 'अभी मैं केवल कक्षा 6–8 के भिन्न (Fractions) में मदद कर सकता हूँ'
     }),
     explanation: localized(lang, {
-      english: 'This prototype focuses only on fractions so every answer stays clear and reliable. Try asking about simplifying, comparing, adding, subtracting, or converting fractions.',
-      hinglish: 'Yeh prototype abhi sirf fractions ke liye bana hai taaki har jawab bilkul sahi rahe. Aap fraction simplify, compare, add, subtract ya mixed fraction ke baare mein pooch sakte hain.',
-      hindi: 'यह प्रोटोटाइप अभी केवल भिन्न (Fractions) के लिए बना है ताकि हर उत्तर सटीक रहे। आप भिन्न को सरल करने, तुलना करने, जोड़ने, घटाने या मिश्र भिन्न के बारे में पूछ सकते हैं।'
+      english: 'This prototype focuses on fractions. Try simplifying, comparing, adding, subtracting, converting, or finding a fraction of an amount.',
+      hinglish: 'Yeh prototype fractions ke liye hai. Aap fraction simplify, compare, add, subtract, convert, ya kisi amount ka fraction nikalne ke baare mein pooch sakte hain.',
+      hindi: 'यह प्रोटोटाइप भिन्नों के लिए है। आप उन्हें सरल करने, तुलना करने, जोड़ने, घटाने, बदलने या किसी मात्रा का भिन्न निकालने के बारे में पूछ सकते हैं।'
     }),
     suggestions: [
-      'Yeh fraction 6/8 simplify kaise karun?',
-      'Which is bigger, 2/3 or 3/5?',
+      'What is 1/4 of 20?',
+      'What is 1/3 of 3/4?',
       'What is 1/2 + 1/4?'
     ]
   };
@@ -918,9 +1034,9 @@ function ambiguousFractionResponse(normalized, lang) {
         : 'पहचाने गए शब्द स्पष्ट नहीं हैं। कृपया सवाल सुधारें या नीचे से एक उदाहरण चुनें।'
     }),
     suggestions: [
-      'Compare 3/2 and 4/6',
-      'What is 3/2 + 4/6?',
-      'Simplify 32/4'
+      'What is 1/4 of 20?',
+      'What is 1/3 of 3/4?',
+      'Simplify 6/8'
     ]
   };
 }
@@ -940,22 +1056,34 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return solveZeroDenominator(lang);
   }
 
-  const hasUnsupportedTopic = /(\*|×|÷|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\bdivision\b|\bbhag\b|\breciprocal\b|\bdecimal\b|\bpercent|\bpercentage\b|\bpratishat\b|\bword problem|\bnumber line\b|\bratio\b|\balgebra\b|गुणा|भाग|दशमलव|प्रतिशत)/i.test(lower);
-  if (hasUnsupportedTopic || (items.length >= 2 && /\bdivide\b/i.test(lower))) {
-    return outOfScopeResponse(lang);
+  if (hasChainedOrAmbiguousMath(normalized) || (items.length === 0 && hasUnparsedNumberRun(normalized))) {
+    return ambiguousFractionResponse(transcript, lang);
   }
 
-  if (hasChainedOrAmbiguousMath(normalized)) {
-    return ambiguousFractionResponse(transcript, lang);
+  const hasUnsupportedTopic = /(\*|×|÷|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\bdivision\b|\bbhag\b|\breciprocal\b|\bdecimal\b|\bpercent|\bpercentage\b|\bpratishat\b|\bnumber line\b|\bratio\b|\balgebra\b|गुणा|भाग|दशमलव|प्रतिशत)/i.test(lower);
+  if (hasUnsupportedTopic || (items.length >= 2 && /\bdivide\b/i.test(lower))) {
+    return outOfScopeResponse(lang);
   }
 
   const wantsMixed = /(\bmix\b|mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
   const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bjood|\bghata|जोड़|घटा)/i.test(lower);
   const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
   const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
+  const wantsMultiply = /(\*|×|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bof\b|\bguna\b|गुणा)/i.test(lower);
   const hasFractionTerm = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
   const hasBasicsCue = /(numerator|denominator|ansh|har|अंश|हर|what is|meaning|define|explain|basics|kya hota|kya hai|ke baare|samjha|bata|क्या होता|क्या है|समझा)/i.test(lower);
   const wantsBasics = hasFractionTerm && hasBasicsCue;
+
+  if (wantsMultiply && !wantsAddSub && items.length >= 2) {
+    return solveMultiply(items[0], items[1], lang);
+  }
+
+  if (wantsMultiply && !wantsAddSub && items.length === 1) {
+    const quantity = extractWholeQuantity(lower);
+    if (quantity !== null && /\bof\b|\bka\b|\bki\b|\bke\b/i.test(lower)) {
+      return solveMultiply(items[0], null, lang, quantity);
+    }
+  }
 
   if (items.length >= 2 && wantsAddSub) {
     const op = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower) ? '-' : '+';
@@ -1020,9 +1148,9 @@ export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
       correct,
       feedback: correct
         ? localized(lang, {
-          english: `Correct. ${practice.expectedNumber} is the denominator (total equal parts).`,
-          hinglish: `Bilkul sahi. ${practice.expectedNumber} denominator hai (kul barabar hisse).`,
-          hindi: `बिल्कुल सही। ${practice.expectedNumber} हर (कुल बराबर भाग) है।`
+          english: `Correct. The answer is ${practice.expectedNumber}.`,
+          hinglish: `Bilkul sahi. Jawab ${practice.expectedNumber} hai.`,
+          hindi: `बिल्कुल सही। उत्तर ${practice.expectedNumber} है।`
         })
         : localized(lang, {
           english: `Not quite — you answered ${val}. Hint: ${practice.hint}`,
@@ -1159,3 +1287,4 @@ export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
     })
   };
 }
+
