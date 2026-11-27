@@ -8,7 +8,8 @@ const HINGLISH_WORDS = new Set([
   'hoga', 'hogi', 'hain', 'hai', 'yeh', 'ye', 'woh', 'wo', 'batao', 'bataye',
   'samjhao', 'samajh', 'nahi', 'nhi', 'aur', 'mein', 'me', 'ko', 'ka', 'ki',
   'ke', 'se', 'par', 'barabar', 'bada', 'badi', 'chhota', 'chota', 'chhoti',
-  'sir', 'madam', 'didi', 'bhai', 'batta', 'bata', 'bataa', 'likhe', 'likhein',
+  'sir', 'madam', 'didi', 'bhai', 'batta', 'batte', 'bate', 'bante', 'butta', 'butte',
+  'bata', 'bataa', 'likhe', 'likhein', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau',
   'badlo', 'badle', 'badlein', 'jod', 'jodo', 'jodna', 'ghata', 'ghatao',
   'ghatana', 'sahi', 'galat', 'jawab', 'bhinn', 'ansh', 'har', 'saral', 'kaat',
   'kaatein', 'karo', 'karna', 'aasan', 'haan', 'han', 'theek', 'thik'
@@ -125,7 +126,7 @@ export function normalizeSpokenMath(text) {
 
   // "6 by 8", "6 upon 8", "6 over 8", "6 out of 8", "teen batta chaar", "Teen Bante Chaar", "तीन बटे चार"
   out = out.replace(
-    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s*(?:\\/|by|upon|over|out of|batte|bate|batee|bante|batta|bataa|bata|बटा|बट्टा|बटे|बट्टे|बते)\\s*(${NUM_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
+    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s*(?:\\/|by|upon|over|out of|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta|बटा|बट्टा|बटे|बट्टे|बते|बंते|बन्ते)\\s*(${NUM_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
     (match, prefix, a, b) => {
       const na = parseNumberToken(a);
       const nb = parseNumberToken(b);

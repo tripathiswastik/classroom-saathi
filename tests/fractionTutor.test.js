@@ -88,7 +88,10 @@ test('rejects generic "What is ..." non-fraction questions as out of scope', () 
 
 test('parses Hindi/Hinglish spoken STT variants like "Teen Bante Chaar." and Devanagari', () => {
   assert.equal(normalizeSpokenMath('Teen Bante Chaar.'), '3/4.');
+  assert.equal(normalizeSpokenMath('Teen Batte Chaar'), '3/4');
+  assert.equal(normalizeSpokenMath('Teen Butta Char'), '3/4');
   assert.equal(normalizeSpokenMath('तीन बटे चार।'), '3/4।');
+  assert.equal(detectLanguageMix('Teen Bante Chaar'), 'hinglish');
 
   const lesson = buildFractionLesson('Simplify 6/8', 'hinglish');
   const check = evaluatePracticeAnswer('Teen Bante Chaar.', lesson.practice, lesson.language);
