@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  detectLanguageMix,
+  normalizeSpokenMath,
+  extractFractions,
+  assessTranscriptClarity,
+  buildFractionLesson,
+  evaluatePracticeAnswer
+} from '../src/fractionTutor.js';
+
+test('detects English, Hinglish, and Hindi scripts accurately', () => {
+  assert.equal(detectLanguageMix('How do I simplify 6/8?'), 'english');
+  assert.equal(detectLanguageMix('Sir, yeh fraction 6/8 simplify kaise karun?'), 'hinglish');
+  assert.equal(detectLanguageMix('यह भिन्न 6/8 कैसे सरल करूँ?'), 'hindi');
+});
+
+test('normalizes spoken English and Hindi fraction phrasing', () => {
+  assert.equal(normalizeSpokenMath('6 by 8'), '6/8');
+  assert.equal(normalizeSpokenMath('teen batta chaar'), '3/4');
+  assert.equal(normalizeSpokenMath('three fourths'), '3/4');
+  assert.equal(normalizeSpokenMath('two and one third'), '2 1/3');
+
+  const extracted = extractFractions('1 by 2 plus 1 by 4');
+  assert.equal(extracted.items.length, 2);
+  assert.equal(extracted.items[0].raw, '1/2');
+  assert.equal(extracted.items[1].raw, '1/4');
+});
+
+test('handles prompt example: Yeh fraction 6/8 simplify kaise karun?', () => {
+  const lesson = buildFractionLesson('Yeh fraction 6/8 simplify kaise karun?');
+  assert.equal(lesson.supported, true);
+  assert.equal(lesson.topic, 'simplify');
+  assert.equal(lesson.language, 'hinglish');
+  assert.match(lesson.explanation, /2/);
+  assert.match(lesson.practice.prompt, /6\/8/);
+  assert.equal(lesson.practice.expectedNum, 3);
+  assert.equal(lesson.practice.expectedDen, 4);
+
+  const check = evaluatePracticeAnswer('teen batta char', lesson.practice, lesson.language);
+  assert.equal(check.parsed, true);
+  assert.equal(check.correct, true);
+});
+
+test('supports addition, comparison, and mixed-fraction conversion', () => {
+  const addLesson = buildFractionLesson('What is 1/2 + 1/4?');
+  assert.equal(addLesson.topic, 'add_sub');
+  assert.match(addLesson.explanation, /3\/4/);
+
+  const cmpLesson = buildFractionLesson('3/4 aur 6/8 barabar hain kya?');
+  assert.equal(cmpLesson.topic, 'compare');
+  assert.match(cmpLesson.explanation, /barabar/);
+
+  const mixLesson = buildFractionLesson('Convert 7/3 to mixed fraction');
+  assert.equal(mixLesson.topic, 'convert_mixed');
+  assert.match(mixLesson.explanation, /2 1\/3/);
+
+  const ans = evaluatePracticeAnswer('1 3/4', mixLesson.practice, 'english');
+  assert.equal(ans.correct, true);
+});
+
+test('rejects out-of-scope questions honestly without inventing answers', () => {
+  const out = buildFractionLesson('Explain photosynthesis in plants');
+  assert.equal(out.supported, false);
+  assert.equal(out.topic, 'out_of_scope');
+  assert.ok(Array.isArray(out.suggestions) && out.suggestions.length >= 2);
+});
+
+test('flags low-confidence or numberless transcripts for verification', () => {
+  assert.equal(assessTranscriptClarity('simplify this fraction', 0.9).needsExtraCheck, true);
+  assert.equal(assessTranscriptClarity('simplify 6/8', 0.6).needsExtraCheck, true);
+  assert.equal(assessTranscriptClarity('simplify 6/8', 0.92).needsExtraCheck, false);
+});
+
+test('handles unsimplified equivalent practice answers with a gentle hint', () => {
+  const lesson = buildFractionLesson('Simplify 6/8');
+  const res = evaluatePracticeAnswer('6/8', lesson.practice, 'english');
+  assert.equal(res.parsed, true);
+  assert.equal(res.correct, false);
+  assert.match(res.feedback, /3\/4/);
+});

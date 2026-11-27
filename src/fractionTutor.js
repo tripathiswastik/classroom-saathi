@@ -1,0 +1,827 @@
+/**
+ * Classroom Saathi — Fractions Tutor Engine (Classes 6–8)
+ * Pure, dependency-free ES module supporting English, Hinglish, and Hindi.
+ */
+
+const HINGLISH_WORDS = new Set([
+  'kaise', 'kya', 'kyu', 'kyon', 'karun', 'karu', 'kare', 'karen', 'karein',
+  'hoga', 'hogi', 'hain', 'hai', 'yeh', 'ye', 'woh', 'wo', 'batao', 'bataye',
+  'samjhao', 'samajh', 'nahi', 'nhi', 'aur', 'mein', 'me', 'ko', 'ka', 'ki',
+  'ke', 'se', 'par', 'barabar', 'bada', 'badi', 'chhota', 'chota', 'chhoti',
+  'sir', 'madam', 'didi', 'bhai', 'batta', 'bata', 'bataa', 'likhe', 'likhein',
+  'badlo', 'badle', 'badlein', 'jod', 'jodo', 'jodna', 'ghata', 'ghatao',
+  'ghatana', 'sahi', 'galat', 'jawab', 'bhinn', 'ansh', 'har', 'saral', 'kaat',
+  'kaatein', 'karo', 'karna', 'aasan', 'haan', 'han', 'theek', 'thik'
+]);
+
+const NUMBER_WORDS = {
+  zero: 0, shunya: 0,
+  one: 1, ek: 1,
+  two: 2, do: 2,
+  three: 3, teen: 3,
+  four: 4, char: 4, chaar: 4,
+  five: 5, panch: 5, paanch: 5,
+  six: 6, chhe: 6, chhah: 6, che: 6,
+  seven: 7, saat: 7, sat: 7,
+  eight: 8, aath: 8, aat: 8,
+  nine: 9, nau: 9,
+  ten: 10, das: 10,
+  eleven: 11, gyarah: 11,
+  twelve: 12, barah: 12,
+  thirteen: 13, terah: 13,
+  fourteen: 14, chaudah: 14,
+  fifteen: 15, pandrah: 15,
+  sixteen: 16, solah: 16,
+  seventeen: 17, satrah: 17,
+  eighteen: 18, atharah: 18,
+  nineteen: 19, unnis: 19,
+  twenty: 20, bees: 20,
+  'twenty one': 21, 'twenty-one': 21,
+  'twenty four': 24, 'twenty-four': 24,
+  'twenty five': 25, 'twenty-five': 25,
+  thirty: 30, tees: 30
+};
+
+const ORDINAL_DENOMINATORS = {
+  half: 2, halves: 2, aadha: 2, adha: 2,
+  third: 3, thirds: 3, tihai: 3,
+  fourth: 4, fourths: 4, quarter: 4, quarters: 4, chauthai: 4,
+  fifth: 5, fifths: 5,
+  sixth: 6, sixths: 6,
+  seventh: 7, sevenths: 7,
+  eighth: 8, eighths: 8,
+  ninth: 9, ninths: 9,
+  tenth: 10, tenths: 10,
+  twelfth: 12, twelfths: 12
+};
+
+const NUM_TOKEN_PATTERN = '(?:\\d+|' + Object.keys(NUMBER_WORDS).sort((a, b) => b.length - a.length).join('|') + ')';
+const ORD_TOKEN_PATTERN = Object.keys(ORDINAL_DENOMINATORS).join('|');
+
+export function gcd(a, b) {
+  let x = Math.abs(a);
+  let y = Math.abs(b);
+  while (y !== 0) {
+    const t = y;
+    y = x % y;
+    x = t;
+  }
+  return x || 1;
+}
+
+export function lcm(a, b) {
+  return Math.abs(a * b) / gcd(a, b);
+}
+
+/**
+ * Detects whether the student's text is English, Hinglish, or Hindi (Devanagari).
+ */
+export function detectLanguageMix(text) {
+  const input = String(text || '').trim();
+  if (!input) return 'english';
+  if (/[\u0900-\u097F]/.test(input)) return 'hindi';
+
+  const tokens = input.toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/);
+  let hits = 0;
+  for (const token of tokens) {
+    if (HINGLISH_WORDS.has(token)) hits += 1;
+  }
+  return hits >= 1 ? 'hinglish' : 'english';
+}
+
+function parseNumberToken(token) {
+  const clean = String(token || '').trim().toLowerCase();
+  if (/^\d+$/.test(clean)) return Number.parseInt(clean, 10);
+  if (Object.prototype.hasOwnProperty.call(NUMBER_WORDS, clean)) {
+    return NUMBER_WORDS[clean];
+  }
+  return null;
+}
+
+/**
+ * Normalizes spoken forms ("6 by 8", "teen batta chaar", "three fourths", "half")
+ * into slash notation ("6/8", "3/4", "1/2") without mangling normal prose.
+ */
+export function normalizeSpokenMath(text) {
+  let out = String(text || '').trim();
+
+  // Mixed spoken: "2 and 1/3" or "2 sahi 1/3" or "two and one third"
+  out = out.replace(
+    new RegExp(`\\b(${NUM_TOKEN_PATTERN})\\s+(?:and|sahi)\\s+(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})\\b`, 'gi'),
+    (_, w, n, ord) => {
+      const wn = parseNumberToken(w);
+      const nn = parseNumberToken(n);
+      const dn = ORDINAL_DENOMINATORS[ord.toLowerCase()];
+      return wn !== null && nn !== null && dn ? `${wn} ${nn}/${dn}` : _;
+    }
+  );
+
+  // "6 by 8", "6 upon 8", "6 over 8", "6 out of 8", "6 batta 8", "6 bata 8", "6 बटा 8"
+  out = out.replace(
+    new RegExp(`(${NUM_TOKEN_PATTERN})\\s*(?:\\/|by|upon|over|out of|batta|bataa|bata|बटा|बट्टा)\\s*(${NUM_TOKEN_PATTERN})`, 'gi'),
+    (match, a, b) => {
+      const na = parseNumberToken(a);
+      const nb = parseNumberToken(b);
+      return na !== null && nb !== null ? `${na}/${nb}` : match;
+    }
+  );
+
+  // "three fourths", "one half", "two thirds"
+  out = out.replace(
+    new RegExp(`\\b(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})\\b`, 'gi'),
+    (match, n, ord) => {
+      const nn = parseNumberToken(n);
+      const dn = ORDINAL_DENOMINATORS[ord.toLowerCase()];
+      return nn !== null && dn ? `${nn}/${dn}` : match;
+    }
+  );
+
+  // Standalone "half" / "aadha" / "quarter"
+  out = out.replace(/\b(half|aadha|adha)\b/gi, '1/2');
+  out = out.replace(/\b(quarter|chauthai)\b/gi, '1/4');
+
+  // Spoken operators between fractions
+  out = out.replace(/\b(plus|jod|jodo|add)\b/gi, '+');
+  out = out.replace(/\b(minus|ghata|ghatao|subtract)\b/gi, '-');
+
+  return out;
+}
+
+/**
+ * Extracts mixed fractions, simple fractions, and operators in order.
+ */
+export function extractFractions(text) {
+  const normalized = normalizeSpokenMath(text);
+  const items = [];
+  const mixedRe = /(\d+)\s+(?:(?:and|sahi)\s+)?(\d+)\s*\/\s*(\d+)/g;
+  const usedRanges = [];
+
+  let m;
+  while ((m = mixedRe.exec(normalized)) !== null) {
+    usedRanges.push([m.index, m.index + m[0].length]);
+    items.push({
+      type: 'mixed',
+      whole: Number.parseInt(m[1], 10),
+      num: Number.parseInt(m[2], 10),
+      den: Number.parseInt(m[3], 10),
+      raw: `${m[1]} ${m[2]}/${m[3]}`,
+      index: m.index
+    });
+  }
+
+  const simpleRe = /(\d+)\s*\/\s*(\d+)/g;
+  while ((m = simpleRe.exec(normalized)) !== null) {
+    const insideMixed = usedRanges.some(([start, end]) => m.index >= start && m.index < end);
+    if (insideMixed) continue;
+    items.push({
+      type: 'simple',
+      whole: 0,
+      num: Number.parseInt(m[1], 10),
+      den: Number.parseInt(m[2], 10),
+      raw: `${m[1]}/${m[2]}`,
+      index: m.index
+    });
+  }
+
+  items.sort((a, b) => a.index - b.index);
+  return { normalized, items };
+}
+
+/**
+ * Checks whether a transcript looks uncertain and needs careful student verification.
+ */
+export function assessTranscriptClarity(transcript, confidence = null) {
+  const text = String(transcript || '').trim();
+  if (!text) {
+    return { needsExtraCheck: true, reason: 'empty' };
+  }
+  if (typeof confidence === 'number' && confidence > 0 && confidence < 0.72) {
+    return { needsExtraCheck: true, reason: 'low_confidence' };
+  }
+  const { items } = extractFractions(text);
+  const lower = text.toLowerCase();
+  const mentionsOp = /(simplify|reduce|lowest|compare|equal|barabar|add|plus|minus|subtract|mixed|improper|jod|ghata|divide|kaat)/i.test(lower);
+  if (mentionsOp && items.length === 0) {
+    return { needsExtraCheck: true, reason: 'missing_fraction_numbers' };
+  }
+  return { needsExtraCheck: false, reason: null };
+}
+
+function localized(lang, map) {
+  return map[lang] || map.english;
+}
+
+function toImproper(frac) {
+  if (frac.type === 'mixed') {
+    return { num: frac.whole * frac.den + frac.num, den: frac.den };
+  }
+  return { num: frac.num, den: frac.den };
+}
+
+function formatFraction(num, den) {
+  return `${num}/${den}`;
+}
+
+function buildVisual(kind, primary, secondary = null, label = '') {
+  return { kind, primary, secondary, label };
+}
+
+function solveZeroDenominator(lang) {
+  return {
+    supported: true,
+    topic: 'basics',
+    language: lang,
+    title: localized(lang, {
+      english: 'Denominator cannot be zero',
+      hinglish: 'Denominator zero nahi ho sakta',
+      hindi: 'हर (denominator) शून्य नहीं हो सकता'
+    }),
+    explanation: localized(lang, {
+      english: 'A fraction shows equal parts of a whole. You cannot split something into 0 equal parts, so the bottom number (denominator) must be 1 or more.',
+      hinglish: 'Fraction kisi poori cheez ke barabar hisson ko dikhata hai. Kisi cheez ke 0 hisse nahi ho sakte, isliye neeche wala number (denominator) 0 nahi ho sakta.',
+      hindi: 'भिन्न किसी पूरी वस्तु के बराबर भाग दिखाती है। किसी चीज़ के 0 बराबर भाग नहीं किए जा सकते, इसलिए नीचे की संख्या (हर) 0 नहीं हो सकती।'
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 3/4 means 3 parts out of 4 equal parts.',
+      hinglish: 'Example: 3/4 ka matlab hai 4 barabar hisson mein se 3 hisse.',
+      hindi: 'उदाहरण: 3/4 का अर्थ है 4 बराबर भागों में से 3 भाग।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: In the fraction 2/5, how many equal parts is the whole split into?',
+        hinglish: 'Practice: Fraction 2/5 mein poori cheez ko kitne barabar hisson mein baanta gaya hai?',
+        hindi: 'अभ्यास: भिन्न 2/5 में पूरी वस्तु को कितने बराबर भागों में बाँटा गया है?'
+      }),
+      expectedType: 'number',
+      expectedNumber: 5,
+      hint: localized(lang, {
+        english: 'Look at the bottom number (denominator) of 2/5.',
+        hinglish: '2/5 ke neeche wale number (denominator) ko dekho.',
+        hindi: '2/5 में नीचे की संख्या (हर) को देखें।'
+      }),
+      visualAfter: buildVisual('single', { num: 2, den: 5 }, null, '2/5')
+    },
+    visual: buildVisual('single', { num: 3, den: 4 }, null, '3/4')
+  };
+}
+
+function solveSimplify(frac, lang) {
+  const { num, den } = toImproper(frac);
+  const divisor = gcd(num, den);
+  const simpNum = num / divisor;
+  const simpDen = den / divisor;
+
+  if (divisor === 1) {
+    return {
+      supported: true,
+      topic: 'simplify',
+      language: lang,
+      title: localized(lang, {
+        english: `${num}/${den} is already in simplest form`,
+        hinglish: `${num}/${den} pehle se simplest form mein hai`,
+        hindi: `${num}/${den} पहले से ही सरलतम रूप में है`
+      }),
+      explanation: localized(lang, {
+        english: `No number larger than 1 divides both ${num} and ${den} evenly, so ${num}/${den} cannot be simplified further.`,
+        hinglish: `1 ke alawa koi bhi number ${num} aur ${den} dono ko poora divide nahi karta, isliye ${num}/${den} aur simplify nahi ho sakta.`,
+        hindi: `1 के अलावा कोई भी संख्या ${num} और ${den} दोनों को पूरा विभाजित नहीं करती, इसलिए ${num}/${den} और सरल नहीं हो सकता।`
+      }),
+      workedExample: localized(lang, {
+        english: 'Worked example: For 4/6, both 4 and 6 divide by 2 → 4 ÷ 2 = 2 and 6 ÷ 2 = 3, so 4/6 = 2/3.',
+        hinglish: 'Example: 4/6 mein 4 aur 6 dono 2 se divide hote hain → 4 ÷ 2 = 2 aur 6 ÷ 2 = 3, toh 4/6 = 2/3.',
+        hindi: 'उदाहरण: 4/6 में 4 और 6 दोनों 2 से भाग होते हैं → 4 ÷ 2 = 2 और 6 ÷ 2 = 3, इसलिए 4/6 = 2/3।'
+      }),
+      practice: {
+        prompt: localized(lang, {
+          english: 'Practice: Simplify 4/8 by dividing top and bottom by 4.',
+          hinglish: 'Practice: 4/8 ko simplify karne ke liye upar aur neeche 4 se divide karo. Kya banega?',
+          hindi: 'अभ्यास: 4/8 को सरल करने के लिए ऊपर और नीचे 4 से भाग दें। क्या बनेगा?'
+        }),
+        expectedType: 'fraction',
+        expectedNum: 1,
+        expectedDen: 2,
+        unsimplifiedNum: 4,
+        unsimplifiedDen: 8,
+        hint: localized(lang, {
+          english: 'Compute 4 ÷ 4 for the top and 8 ÷ 4 for the bottom.',
+          hinglish: 'Upar 4 ÷ 4 aur neeche 8 ÷ 4 nikaalo.',
+          hindi: 'ऊपर 4 ÷ 4 और नीचे 8 ÷ 4 निकालें।'
+        }),
+        visualAfter: buildVisual('compare', { num: 4, den: 8 }, { num: 1, den: 2 }, '4/8 = 1/2')
+      },
+      visual: buildVisual('single', { num, den }, null, `${num}/${den}`)
+    };
+  }
+
+  // Pick a different worked example so we don't spoil the student's practice step
+  const exNum = num === 4 && den === 6 ? 6 : 4;
+  const exDen = num === 4 && den === 6 ? 8 : 6;
+  const exGcd = gcd(exNum, exDen);
+
+  return {
+    supported: true,
+    topic: 'simplify',
+    language: lang,
+    title: localized(lang, {
+      english: `Simplifying ${num}/${den}`,
+      hinglish: `${num}/${den} ko simplify karna`,
+      hindi: `${num}/${den} को सरल करना`
+    }),
+    explanation: localized(lang, {
+      english: `To simplify ${num}/${den}, find a common number that divides both ${num} and ${den}. Both ${num} and ${den} can be divided by ${divisor}.`,
+      hinglish: `${num}/${den} ko simplify karne ke liye aisa number dhoondo jo ${num} aur ${den} dono ko divide kare. ${num} aur ${den} dono ${divisor} se divide ho sakte hain.`,
+      hindi: `${num}/${den} को सरल करने के लिए ऐसी संख्या खोजें जो ${num} और ${den} दोनों को पूरा भाग दे। ${num} और ${den} दोनों ${divisor} से भाग होते हैं।`
+    }),
+    workedExample: localized(lang, {
+      english: `Worked example: For ${exNum}/${exDen}, divide both by ${exGcd} → ${exNum} ÷ ${exGcd} = ${exNum / exGcd} and ${exDen} ÷ ${exGcd} = ${exDen / exGcd}, giving ${exNum / exGcd}/${exDen / exGcd}.`,
+      hinglish: `Example: ${exNum}/${exDen} mein dono ko ${exGcd} se divide karo → ${exNum} ÷ ${exGcd} = ${exNum / exGcd} aur ${exDen} ÷ ${exGcd} = ${exDen / exGcd}, toh jawab ${exNum / exGcd}/${exDen / exGcd} hoga.`,
+      hindi: `उदाहरण: ${exNum}/${exDen} में दोनों को ${exGcd} से भाग दें → ${exNum} ÷ ${exGcd} = ${exNum / exGcd} और ${exDen} ÷ ${exGcd} = ${exDen / exGcd}, उत्तर ${exNum / exGcd}/${exDen / exGcd} होगा।`
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: `Your turn: What does ${num}/${den} become after dividing both numbers by ${divisor}?`,
+        hinglish: `Ab aap batao: ${num} aur ${den} dono ko ${divisor} se divide karne par ${num}/${den} kya banega?`,
+        hindi: `अब आप बताएं: ${num} और ${den} दोनों को ${divisor} से भाग देने पर ${num}/${den} क्या बनेगा?`
+      }),
+      expectedType: 'fraction',
+      expectedNum: simpNum,
+      expectedDen: simpDen,
+      unsimplifiedNum: num,
+      unsimplifiedDen: den,
+      hint: localized(lang, {
+        english: `Divide top (${num} ÷ ${divisor}) and bottom (${den} ÷ ${divisor}).`,
+        hinglish: `Upar (${num} ÷ ${divisor}) aur neeche (${den} ÷ ${divisor}) divide karo.`,
+        hindi: `ऊपर (${num} ÷ ${divisor}) और नीचे (${den} ÷ ${divisor}) से भाग दें।`
+      }),
+      visualAfter: buildVisual('compare', { num, den }, { num: simpNum, den: simpDen }, `${num}/${den} = ${simpNum}/${simpDen}`)
+    },
+    visual: buildVisual('single', { num, den }, null, `${num}/${den}`)
+  };
+}
+
+function solveCompare(f1, f2, lang) {
+  const a = toImproper(f1);
+  const b = toImproper(f2);
+  const left = a.num * b.den;
+  const right = b.num * a.den;
+  const commonDen = lcm(a.den, b.den);
+  const aScaled = a.num * (commonDen / a.den);
+  const bScaled = b.num * (commonDen / b.den);
+
+  let relationText;
+  if (left === right) {
+    relationText = localized(lang, {
+      english: `Both equal ${aScaled}/${commonDen}, so ${f1.raw} and ${f2.raw} are equal (equivalent fractions).`,
+      hinglish: `Dono ${aScaled}/${commonDen} ke barabar hain, isliye ${f1.raw} aur ${f2.raw} barabar (equivalent) hain.`,
+      hindi: `दोनों ${aScaled}/${commonDen} के बराबर हैं, इसलिए ${f1.raw} और ${f2.raw} बराबर (समतुल्य) हैं।`
+    });
+  } else {
+    const bigger = left > right ? f1.raw : f2.raw;
+    relationText = localized(lang, {
+      english: `Making the denominators ${commonDen}: ${f1.raw} = ${aScaled}/${commonDen} and ${f2.raw} = ${bScaled}/${commonDen}. So ${bigger} is bigger.`,
+      hinglish: `Denominator ko ${commonDen} banao: ${f1.raw} = ${aScaled}/${commonDen} aur ${f2.raw} = ${bScaled}/${commonDen}. Isliye ${bigger} bada hai.`,
+      hindi: `हर को ${commonDen} बनाने पर: ${f1.raw} = ${aScaled}/${commonDen} और ${f2.raw} = ${bScaled}/${commonDen}। इसलिए ${bigger} बड़ा है।`
+    });
+  }
+
+  return {
+    supported: true,
+    topic: 'compare',
+    language: lang,
+    title: localized(lang, {
+      english: `Comparing ${f1.raw} and ${f2.raw}`,
+      hinglish: `${f1.raw} aur ${f2.raw} ki tulna`,
+      hindi: `${f1.raw} और ${f2.raw} की तुलना`
+    }),
+    explanation: relationText,
+    workedExample: localized(lang, {
+      english: 'Worked example: Compare 1/2 and 2/3. Common denominator is 6: 1/2 = 3/6 and 2/3 = 4/6, so 2/3 is bigger.',
+      hinglish: 'Example: 1/2 aur 2/3 ko compare karo. Common denominator 6 hai: 1/2 = 3/6 aur 2/3 = 4/6, toh 2/3 bada hai.',
+      hindi: 'उदाहरण: 1/2 और 2/3 की तुलना करें। समान हर 6 है: 1/2 = 3/6 और 2/3 = 4/6, इसलिए 2/3 बड़ा है।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: Which fraction is bigger, 2/3 or 3/5?',
+        hinglish: 'Practice: 2/3 aur 3/5 mein se kaunsa fraction bada hai?',
+        hindi: 'अभ्यास: 2/3 और 3/5 में से कौन सा भिन्न बड़ा है?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 2,
+      expectedDen: 3,
+      hint: localized(lang, {
+        english: 'Change both to denominator 15: 2/3 = 10/15 and 3/5 = 9/15.',
+        hinglish: 'Dono ka denominator 15 banao: 2/3 = 10/15 aur 3/5 = 9/15.',
+        hindi: 'दोनों का हर 15 बनाएं: 2/3 = 10/15 और 3/5 = 9/15।'
+      }),
+      visualAfter: buildVisual('compare', { num: 2, den: 3 }, { num: 3, den: 5 }, '2/3 > 3/5')
+    },
+    visual: buildVisual('compare', { num: a.num, den: a.den }, { num: b.num, den: b.den }, `${f1.raw} vs ${f2.raw}`)
+  };
+}
+
+function solveAddSub(f1, f2, op, lang) {
+  const a = toImproper(f1);
+  const b = toImproper(f2);
+  const commonDen = lcm(a.den, b.den);
+  const aScaled = a.num * (commonDen / a.den);
+  const bScaled = b.num * (commonDen / b.den);
+  const rawNum = op === '-' ? aScaled - bScaled : aScaled + bScaled;
+  const signLabel = op === '-' ? '-' : '+';
+
+  const g = gcd(Math.abs(rawNum), commonDen);
+  const simpNum = rawNum / g;
+  const simpDen = commonDen / g;
+
+  const sameDen = a.den === b.den;
+  const stepText = sameDen
+    ? localized(lang, {
+        english: `Since both denominators are already ${commonDen}, keep ${commonDen} at the bottom and compute ${a.num} ${signLabel} ${b.num} = ${rawNum}. Answer: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+        hinglish: `Dono ka denominator pehle se ${commonDen} hai, toh neeche ${commonDen} hi rakho aur upar ${a.num} ${signLabel} ${b.num} = ${rawNum} karo. Jawab: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+        hindi: `दोनों का हर पहले से ${commonDen} है, इसलिए नीचे ${commonDen} रखें और ऊपर ${a.num} ${signLabel} ${b.num} = ${rawNum} करें। उत्तर: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}।`
+      })
+    : localized(lang, {
+        english: `First make the denominators equal (${commonDen}): ${f1.raw} = ${aScaled}/${commonDen} and ${f2.raw} = ${bScaled}/${commonDen}. Now compute ${aScaled} ${signLabel} ${bScaled} = ${rawNum}, giving ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+        hinglish: `Pehle denominator barabar (${commonDen}) banao: ${f1.raw} = ${aScaled}/${commonDen} aur ${f2.raw} = ${bScaled}/${commonDen}. Ab ${aScaled} ${signLabel} ${bScaled} = ${rawNum} karo, yani ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+        hindi: `पहले दोनों का हर बराबर (${commonDen}) बनाएं: ${f1.raw} = ${aScaled}/${commonDen} और ${f2.raw} = ${bScaled}/${commonDen}। अब ${aScaled} ${signLabel} ${bScaled} = ${rawNum}, यानी ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}।`
+      });
+
+  const practicePrompt = op === '-'
+    ? localized(lang, {
+        english: 'Practice: What is 3/4 - 1/4? (Give your answer in simplest form.)',
+        hinglish: 'Practice: 3/4 - 1/4 kitna hoga? (Simplest form mein batao.)',
+        hindi: 'अभ्यास: 3/4 - 1/4 कितना होगा? (सरलतम रूप में बताएं।)'
+      })
+    : localized(lang, {
+        english: 'Practice: What is 1/4 + 1/4? (Give your answer in simplest form.)',
+        hinglish: 'Practice: 1/4 + 1/4 kitna hoga? (Simplest form mein batao.)',
+        hindi: 'अभ्यास: 1/4 + 1/4 कितना होगा? (सरलतम रूप में बताएं।)'
+      });
+
+  return {
+    supported: true,
+    topic: 'add_sub',
+    language: lang,
+    title: localized(lang, {
+      english: `${op === '-' ? 'Subtracting' : 'Adding'} ${f1.raw} ${signLabel} ${f2.raw}`,
+      hinglish: `${f1.raw} ${signLabel} ${f2.raw} solve karna`,
+      hindi: `${f1.raw} ${signLabel} ${f2.raw} हल करना`
+    }),
+    explanation: stepText,
+    workedExample: localized(lang, {
+      english: `Worked example: 1/3 + 1/6 → 1/3 = 2/6, so 2/6 + 1/6 = 3/6 = 1/2.`,
+      hinglish: `Example: 1/3 + 1/6 → 1/3 = 2/6 hota hai, toh 2/6 + 1/6 = 3/6 = 1/2.`,
+      hindi: `उदाहरण: 1/3 + 1/6 → 1/3 = 2/6 होता है, इसलिए 2/6 + 1/6 = 3/6 = 1/2।`
+    }),
+    practice: {
+      prompt: practicePrompt,
+      expectedType: 'fraction',
+      expectedNum: 1,
+      expectedDen: 2,
+      unsimplifiedNum: 2,
+      unsimplifiedDen: 4,
+      hint: localized(lang, {
+        english: op === '-' ? '3 - 1 = 2, over 4 gives 2/4, which simplifies to 1/2.' : '1 + 1 = 2, over 4 gives 2/4, which simplifies to 1/2.',
+        hinglish: op === '-' ? '3 - 1 = 2, yani 2/4, aur simplify karke 1/2.' : '1 + 1 = 2, yani 2/4, aur simplify karke 1/2.',
+        hindi: op === '-' ? '3 - 1 = 2, यानी 2/4, सरल करने पर 1/2।' : '1 + 1 = 2, यानी 2/4, सरल करने पर 1/2।'
+      }),
+      visualAfter: buildVisual('compare', { num: 2, den: 4 }, { num: 1, den: 2 }, '2/4 = 1/2')
+    },
+    visual: buildVisual('compare', { num: a.num, den: a.den }, { num: b.num, den: b.den }, `${f1.raw} ${signLabel} ${f2.raw}`)
+  };
+}
+
+function solveMixedConversion(frac, lang) {
+  if (frac.type === 'mixed') {
+    const impNum = frac.whole * frac.den + frac.num;
+    return {
+      supported: true,
+      topic: 'convert_mixed',
+      language: lang,
+      title: localized(lang, {
+        english: `Converting ${frac.raw} to an improper fraction`,
+        hinglish: `${frac.raw} ko improper fraction mein badalna`,
+        hindi: `${frac.raw} को विषम भिन्न में बदलना`
+      }),
+      explanation: localized(lang, {
+        english: `Multiply the whole number (${frac.whole}) by the denominator (${frac.den}): ${frac.whole} × ${frac.den} = ${frac.whole * frac.den}. Then add the numerator (${frac.num}): ${frac.whole * frac.den} + ${frac.num} = ${impNum}. Keep ${frac.den} at the bottom: ${impNum}/${frac.den}.`,
+        hinglish: `Whole number (${frac.whole}) ko denominator (${frac.den}) se multiply karo: ${frac.whole} × ${frac.den} = ${frac.whole * frac.den}. Phir numerator (${frac.num}) jodo: ${frac.whole * frac.den} + ${frac.num} = ${impNum}. Neeche ${frac.den} hi rahega: ${impNum}/${frac.den}.`,
+        hindi: `पूर्ण संख्या (${frac.whole}) को हर (${frac.den}) से गुणा करें: ${frac.whole} × ${frac.den} = ${frac.whole * frac.den}। फिर अंश (${frac.num}) जोड़ें: ${frac.whole * frac.den} + ${frac.num} = ${impNum}। हर ${frac.den} ही रहेगा: ${impNum}/${frac.den}।`
+      }),
+      workedExample: localized(lang, {
+        english: 'Worked example: 1 3/4 → (1 × 4) + 3 = 7, so 1 3/4 = 7/4.',
+        hinglish: 'Example: 1 3/4 → (1 × 4) + 3 = 7, isliye 1 3/4 = 7/4.',
+        hindi: 'उदाहरण: 1 3/4 → (1 × 4) + 3 = 7, इसलिए 1 3/4 = 7/4।'
+      }),
+      practice: {
+        prompt: localized(lang, {
+          english: 'Practice: Convert 2 1/3 into an improper fraction.',
+          hinglish: 'Practice: 2 1/3 ko improper fraction mein badlo.',
+          hindi: 'अभ्यास: 2 1/3 को विषम भिन्न में बदलें।'
+        }),
+        expectedType: 'fraction',
+        expectedNum: 7,
+        expectedDen: 3,
+        hint: localized(lang, {
+          english: 'Compute (2 × 3) + 1 over 3.',
+          hinglish: '(2 × 3) + 1 upar aur neeche 3 rakho.',
+          hindi: 'ऊपर (2 × 3) + 1 और नीचे 3 रखें।'
+        }),
+        visualAfter: buildVisual('single', { num: 7, den: 3 }, null, '2 1/3 = 7/3')
+      },
+      visual: buildVisual('single', { num: impNum, den: frac.den }, null, `${frac.raw} = ${impNum}/${frac.den}`)
+    };
+  }
+
+  const whole = Math.floor(frac.num / frac.den);
+  const rem = frac.num % frac.den;
+  return {
+    supported: true,
+    topic: 'convert_mixed',
+    language: lang,
+    title: localized(lang, {
+      english: `Converting ${frac.raw} to a mixed fraction`,
+      hinglish: `${frac.raw} ko mixed fraction mein badalna`,
+      hindi: `${frac.raw} को मिश्र भिन्न में बदलना`
+    }),
+    explanation: localized(lang, {
+      english: `Divide ${frac.num} by ${frac.den}. ${frac.den} goes into ${frac.num} a total of ${whole} whole time(s) with ${rem} left over. So ${frac.raw} = ${whole} ${rem}/${frac.den}.`,
+      hinglish: `${frac.num} ko ${frac.den} se divide karo. ${frac.den}, ${frac.num} mein ${whole} baar poora jaata hai aur ${rem} bachta (remainder) hai. Isliye ${frac.raw} = ${whole} ${rem}/${frac.den}.`,
+      hindi: `${frac.num} को ${frac.den} से भाग दें। ${frac.den}, ${frac.num} में ${whole} बार पूरा जाता है और ${rem} शेष बचता है। इसलिए ${frac.raw} = ${whole} ${rem}/${frac.den}।`
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 5/2 → 5 ÷ 2 gives 2 with remainder 1, so 5/2 = 2 1/2.',
+      hinglish: 'Example: 5/2 → 5 ÷ 2 karne par 2 poora aur 1 remainder aata hai, toh 5/2 = 2 1/2.',
+      hindi: 'उदाहरण: 5/2 → 5 ÷ 2 करने पर भागफल 2 और शेषफल 1 आता है, तो 5/2 = 2 1/2।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: Convert 7/4 to an improper-to-mixed fraction (format: 1 3/4).',
+        hinglish: 'Practice: 7/4 ko mixed fraction mein kya likhenge? (Jaise: 1 3/4)',
+        hindi: 'अभ्यास: 7/4 को मिश्र भिन्न में क्या लिखेंगे? (जैसे: 1 3/4)'
+      }),
+      expectedType: 'mixed',
+      expectedWhole: 1,
+      expectedNum: 3,
+      expectedDen: 4,
+      hint: localized(lang, {
+        english: 'Divide 7 by 4: whole = 1, remainder = 3, denominator = 4.',
+        hinglish: '7 ko 4 se divide karo: whole = 1, remainder = 3, denominator = 4.',
+        hindi: '7 को 4 से भाग दें: पूर्ण भाग = 1, शेष = 3, हर = 4।'
+      }),
+      visualAfter: buildVisual('single', { num: 7, den: 4 }, null, '7/4 = 1 3/4')
+    },
+    visual: buildVisual('single', { num: frac.num, den: frac.den }, null, `${frac.raw} = ${whole} ${rem}/${frac.den}`)
+  };
+}
+
+function solveBasics(frac, lang) {
+  const num = frac ? frac.num : 3;
+  const den = frac ? frac.den : 4;
+  return {
+    supported: true,
+    topic: 'basics',
+    language: lang,
+    title: localized(lang, {
+      english: 'Understanding numerator and denominator',
+      hinglish: 'Numerator aur denominator samajhna',
+      hindi: 'अंश (Numerator) और हर (Denominator) समझना'
+    }),
+    explanation: localized(lang, {
+      english: `A fraction shows equal parts of one whole. In ${num}/${den}, the bottom number (${den}) is the denominator (total equal parts), and the top number (${num}) is the numerator (parts taken).`,
+      hinglish: `Fraction kisi poori cheez ke barabar hisson ko dikhata hai. ${num}/${den} mein neeche wala number (${den}) denominator hai (kul barabar hisse), aur upar wala number (${num}) numerator hai (chune hue hisse).`,
+      hindi: `भिन्न किसी पूरी वस्तु के बराबर भागों को दिखाती है। ${num}/${den} में नीचे की संख्या (${den}) हर है (कुल बराबर भाग) और ऊपर की संख्या (${num}) अंश है (लिए गए भाग)।`
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: If a roti is cut into 4 equal pieces and you eat 1 piece, you ate 1/4.',
+      hinglish: 'Example: Agar ek roti ke 4 barabar tukde hain aur aapne 1 khaya, toh aapne 1/4 roti khayi.',
+      hindi: 'उदाहरण: यदि एक रोटी के 4 बराबर टुकड़े हैं और आपने 1 खाया, तो आपने 1/4 रोटी खाई।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: A bar has 5 equal parts and 2 parts are shaded. What fraction is shaded?',
+        hinglish: 'Practice: Ek patti mein 5 barabar hisse hain aur 2 hisse shaded hain. Kitna fraction shaded hai?',
+        hindi: 'अभ्यास: एक पट्टी में 5 बराबर भाग हैं और 2 भाग रंगे हैं। कितना भिन्न रंगा हुआ है?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 2,
+      expectedDen: 5,
+      hint: localized(lang, {
+        english: 'Shaded parts on top (2), total equal parts on the bottom (5).',
+        hinglish: 'Shaded hisse upar (2), aur kul hisse neeche (5) likho.',
+        hindi: 'रंगे भाग ऊपर (2) और कुल भाग नीचे (5) लिखें।'
+      }),
+      visualAfter: buildVisual('single', { num: 2, den: 5 }, null, '2/5')
+    },
+    visual: buildVisual('single', { num, den }, null, `${num}/${den}`)
+  };
+}
+
+function outOfScopeResponse(lang) {
+  return {
+    supported: false,
+    topic: 'out_of_scope',
+    language: lang,
+    title: localized(lang, {
+      english: 'I can only help with Classes 6–8 fractions right now',
+      hinglish: 'Abhi main sirf Class 6–8 ke fractions mein madad kar sakta hoon',
+      hindi: 'अभी मैं केवल कक्षा 6–8 के भिन्न (Fractions) में मदद कर सकता हूँ'
+    }),
+    explanation: localized(lang, {
+      english: 'This prototype focuses only on fractions so every answer stays clear and reliable. Try asking about simplifying, comparing, adding, subtracting, or converting fractions.',
+      hinglish: 'Yeh prototype abhi sirf fractions ke liye bana hai taaki har jawab bilkul sahi rahe. Aap fraction simplify, compare, add, subtract ya mixed fraction ke baare mein pooch sakte hain.',
+      hindi: 'यह प्रोटोटाइप अभी केवल भिन्न (Fractions) के लिए बना है ताकि हर उत्तर सटीक रहे। आप भिन्न को सरल करने, तुलना करने, जोड़ने, घटाने या मिश्र भिन्न के बारे में पूछ सकते हैं।'
+    }),
+    suggestions: [
+      'Yeh fraction 6/8 simplify kaise karun?',
+      'Which is bigger, 2/3 or 3/5?',
+      'What is 1/2 + 1/4?'
+    ]
+  };
+}
+
+/**
+ * Generates a structured fraction lesson and practice question from a confirmed transcript.
+ */
+export function buildFractionLesson(transcript) {
+  const lang = detectLanguageMix(transcript);
+  const { normalized, items } = extractFractions(transcript);
+  const lower = normalized.toLowerCase();
+
+  if (items.some((item) => item.den === 0)) {
+    return solveZeroDenominator(lang);
+  }
+
+  const wantsMixed = /(mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
+  const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bghata|जोड़|घटा)/i.test(lower);
+  const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
+  const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
+  const wantsBasics = /(fraction|numerator|denominator|bhinn|ansh|har|meaning|kya hota|what is|samjhao|भिन्न|अंश|हर)/i.test(lower);
+
+  if (items.length >= 2 && wantsAddSub) {
+    const op = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower) ? '-' : '+';
+    return solveAddSub(items[0], items[1], op, lang);
+  }
+
+  if (items.length >= 2 && wantsCompare) {
+    return solveCompare(items[0], items[1], lang);
+  }
+
+  if (items.length >= 1 && wantsMixed && (items[0].type === 'mixed' || items[0].num > items[0].den)) {
+    return solveMixedConversion(items[0], lang);
+  }
+
+  if (items.length >= 1 && (wantsSimplify || (!wantsBasics && items.length === 1 && items[0].type === 'simple'))) {
+    return solveSimplify(items[0], lang);
+  }
+
+  if (wantsBasics) {
+    return solveBasics(items[0] || null, lang);
+  }
+
+  return outOfScopeResponse(lang);
+}
+
+/**
+ * Parses a student's spoken or typed practice answer and checks it against the practice target.
+ */
+export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
+  const cleaned = normalizeSpokenMath(rawAnswer).trim();
+  const { items } = extractFractions(cleaned);
+
+  if (practice.expectedType === 'number') {
+    const match = cleaned.match(/\d+/);
+    const val = match ? Number.parseInt(match[0], 10) : parseNumberToken(cleaned);
+    if (val === null) {
+      return {
+        parsed: false,
+        correct: false,
+        feedback: localized(lang, {
+          english: 'I did not catch a number. Try saying or typing a single number like 5.',
+          hinglish: 'Mujhe number samajh nahi aaya. Ek number boliye ya type kijiye, jaise 5.',
+          hindi: 'संख्या स्पष्ट नहीं मिली। कृपया एक संख्या बोलें या लिखें, जैसे 5।'
+        })
+      };
+    }
+    const correct = val === practice.expectedNumber;
+    return {
+      parsed: true,
+      correct,
+      feedback: correct
+        ? localized(lang, {
+            english: `Correct. ${practice.expectedNumber} is the denominator (total equal parts).`,
+            hinglish: `Bilkul sahi. ${practice.expectedNumber} denominator hai (kul barabar hisse).`,
+            hindi: `बिल्कुल सही। ${practice.expectedNumber} हर (कुल बराबर भाग) है।`
+          })
+        : localized(lang, {
+            english: `Not quite — you answered ${val}. Hint: ${practice.hint}`,
+            hinglish: `Thoda sa chook gaye — aapne ${val} kaha. Hint: ${practice.hint}`,
+            hindi: `थोड़ा चूक गए — आपने ${val} कहा। संकेत: ${practice.hint}`
+          })
+    };
+  }
+
+  if (items.length === 0) {
+    return {
+      parsed: false,
+      correct: false,
+      feedback: localized(lang, {
+        english: 'I could not find a fraction in your answer. Try typing or saying it like 3/4 or "3 by 4".',
+        hinglish: 'Aapke jawab mein fraction samajh nahi aaya. Jaise 3/4 ya "3 by 4" boliye ya likhiye.',
+        hindi: 'आपके उत्तर में भिन्न स्पष्ट नहीं हुआ। जैसे 3/4 या "3 बटा 4" बोलें या लिखें।'
+      })
+    };
+  }
+
+  const ans = items[0];
+  if (ans.den === 0) {
+    return {
+      parsed: true,
+      correct: false,
+      feedback: localized(lang, {
+        english: 'A fraction cannot have 0 at the bottom. Try again.',
+        hinglish: 'Fraction mein neeche 0 nahi ho sakta. Ek baar phir try karo.',
+        hindi: 'भिन्न में नीचे 0 नहीं हो सकता। फिर से प्रयास करें।'
+      })
+    };
+  }
+
+  if (practice.expectedType === 'mixed') {
+    const expectedImp = practice.expectedWhole * practice.expectedDen + practice.expectedNum;
+    const ansImp = ans.type === 'mixed' ? ans.whole * ans.den + ans.num : ans.num;
+    const exactMixed = ans.type === 'mixed' && ans.whole === practice.expectedWhole && ans.num === practice.expectedNum && ans.den === practice.expectedDen;
+    const equivImproper = ans.type === 'simple' && ansImp * practice.expectedDen === expectedImp * ans.den;
+
+    if (exactMixed) {
+      return {
+        parsed: true,
+        correct: true,
+        feedback: localized(lang, {
+          english: `Well done. ${practice.expectedWhole} ${practice.expectedNum}/${practice.expectedDen} is right.`,
+          hinglish: `Shabash. ${practice.expectedWhole} ${practice.expectedNum}/${practice.expectedDen} bilkul sahi jawab hai.`,
+          hindi: `शाबाश। ${practice.expectedWhole} ${practice.expectedNum}/${practice.expectedDen} बिल्कुल सही उत्तर है।`
+        })
+      };
+    }
+
+    if (equivImproper) {
+      return {
+        parsed: true,
+        correct: false,
+        feedback: localized(lang, {
+          english: `${ans.raw} is the same value, but write it as a mixed fraction (whole number + fraction). Hint: ${practice.hint}`,
+          hinglish: `${ans.raw} value sahi hai, par ise mixed fraction mein likhna hai. Hint: ${practice.hint}`,
+          hindi: `${ans.raw} का मान सही है, लेकिन इसे मिश्र भिन्न में लिखें। संकेत: ${practice.hint}`
+        })
+      };
+    }
+
+    return {
+      parsed: true,
+      correct: false,
+      feedback: localized(lang, {
+        english: `You answered ${ans.raw}. Try again — ${practice.hint}`,
+        hinglish: `Aapne ${ans.raw} kaha. Phir se try karo — ${practice.hint}`,
+        hindi: `आपने ${ans.raw} कहा। फिर प्रयास करें — ${practice.hint}`
+      })
+    };
+  }
+
+  // expectedType === 'fraction'
+  const imp = toImproper(ans);
+  const exact = imp.num === practice.expectedNum && imp.den === practice.expectedDen;
+  const equivalent = imp.num * practice.expectedDen === practice.expectedNum * imp.den;
+
+  if (exact) {
+    return {
+      parsed: true,
+      correct: true,
+      feedback: localized(lang, {
+        english: `Great job. ${formatFraction(practice.expectedNum, practice.expectedDen)} is completely right.`,
+        hinglish: `Bahut badhiya. ${formatFraction(practice.expectedNum, practice.expectedDen)} bilkul sahi hai.`,
+        hindi: `बहुत बढ़िया। ${formatFraction(practice.expectedNum, practice.expectedDen)} बिल्कुल सही है।`
+      })
+    };
+  }
+
+  if (equivalent) {
+    return {
+      parsed: true,
+      correct: false,
+      feedback: localized(lang, {
+        english: `${ans.raw} is equal to the answer, so you are very close. Simplify it one step more to reach ${practice.expectedNum}/${practice.expectedDen}.`,
+        hinglish: `${ans.raw} value mein barabar hai, aap bahut kareeb hain. Ise aur simplify karke ${practice.expectedNum}/${practice.expectedDen} banao.`,
+        hindi: `${ans.raw} मान में बराबर है, आप बहुत करीब हैं। इसे और सरल करके ${practice.expectedNum}/${practice.expectedDen} बनाएं।`
+      })
+    };
+  }
+
+  return {
+    parsed: true,
+    correct: false,
+    feedback: localized(lang, {
+      english: `You answered ${ans.raw}, which is not quite right. Hint: ${practice.hint}`,
+      hinglish: `Aapne ${ans.raw} kaha, yeh thoda galat hai. Hint: ${practice.hint}`,
+      hindi: `आपने ${ans.raw} कहा, यह सही नहीं है। संकेत: ${practice.hint}`
+    })
+  };
+}
