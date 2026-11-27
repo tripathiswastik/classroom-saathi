@@ -12,6 +12,10 @@ docker compose up --build
 
 Open `http://localhost:3000`.
 
+## Hosted website
+
+GitHub Pages publishes the app at <https://tripathiswastik.github.io/classroom-saathi/> after the deployment workflow succeeds. The website uses browser speech recognition and synthesis, so allow microphone access. If voice recognition is unavailable, use the typed question option.
+
 ## Quick start (Node.js)
 
 Requires Node.js 20+ (tested on Node 26.7.0) with zero npm dependencies:
