@@ -196,6 +196,15 @@ export function extractFractions(text) {
 }
 
 /**
+ * Detects leftover chained fraction connectors like "32/4 by 6" or "3/4/6"
+ * so we never silently drop part of what a student said.
+ */
+function hasChainedOrAmbiguousMath(normalized) {
+  return /\d+\s*\/\s*\d+\s*(?:\/|\b(?:by|upon|over|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta)\b|बटा|बट्टा|बटे|बट्टे|बते|बंते|बन्ते)\s*\d+/i.test(normalized)
+    || /\b(?:by|upon|over|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta)\s+\d+\b/i.test(normalized);
+}
+
+/**
  * Checks whether a transcript looks uncertain and needs careful student verification.
  */
 export function assessTranscriptClarity(transcript, confidence = null) {
@@ -206,7 +215,10 @@ export function assessTranscriptClarity(transcript, confidence = null) {
   if (typeof confidence === 'number' && confidence > 0 && confidence < 0.72) {
     return { needsExtraCheck: true, reason: 'low_confidence' };
   }
-  const { items } = extractFractions(text);
+  const { normalized, items } = extractFractions(text);
+  if (hasChainedOrAmbiguousMath(normalized)) {
+    return { needsExtraCheck: true, reason: 'chained_fraction' };
+  }
   const lower = text.toLowerCase();
   const mentionsOp = /(simplify|reduce|lowest|compare|equal|barabar|add|plus|minus|subtract|mixed|improper|jod|ghata|divide|kaat)/i.test(lower);
   if (mentionsOp && items.length === 0) {
@@ -647,6 +659,29 @@ function outOfScopeResponse(lang) {
   };
 }
 
+function ambiguousFractionResponse(normalized, lang) {
+  return {
+    supported: false,
+    topic: 'ambiguous',
+    language: lang,
+    title: localized(lang, {
+      english: 'That fraction phrase looked unclear',
+      hinglish: 'Yeh fraction sawaal thoda unclear laga',
+      hindi: 'यह भिन्न प्रश्न थोड़ा अस्पष्ट लगा'
+    }),
+    explanation: localized(lang, {
+      english: `I heard "${normalized}", which has chained numbers or an unclear split (for example, did you mean two fractions like 3/2 and 4/6?). I do not want to guess the wrong numbers. Please edit your question or pick a clear format below.`,
+      hinglish: `Mujhe "${normalized}" sunai diya, jisme numbers lagatar jud gaye hain (jaise shayad aap 3/2 aur 4/6 poochna chahte the). Galat guess karne se behtar hai aap sawaal edit karein ya neeche diye example try karein.`,
+      hindi: `मुझे "${normalized}" सुनाई दिया, जिसमें संख्याएँ लगातार जुड़ी हैं (जैसे शायद आप 3/2 और 4/6 पूछना चाहते थे)। गलत अनुमान लगाने के बजाय कृपया अपना प्रश्न सुधारें या नीचे दिए उदाहरण चुनें।`
+    }),
+    suggestions: [
+      'Compare 3/2 and 4/6',
+      'What is 3/2 + 4/6?',
+      'Simplify 32/4'
+    ]
+  };
+}
+
 /**
  * Generates a structured fraction lesson and practice question from a confirmed transcript.
  */
@@ -660,6 +695,10 @@ export function buildFractionLesson(transcript, preferredLang = null) {
 
   if (items.some((item) => item.den === 0)) {
     return solveZeroDenominator(lang);
+  }
+
+  if (hasChainedOrAmbiguousMath(normalized)) {
+    return ambiguousFractionResponse(normalized, lang);
   }
 
   const wantsMixed = /(mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
@@ -732,6 +771,28 @@ export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
   }
 
   if (items.length === 0) {
+    if (practice.expectedType === 'fraction' && practice.expectedDen === 1) {
+      const wholeMatch = cleaned.match(/^\d+$/);
+      const wholeVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(cleaned);
+      if (wholeVal !== null) {
+        const correct = wholeVal === practice.expectedNum;
+        return {
+          parsed: true,
+          correct,
+          feedback: correct
+            ? localized(lang, {
+                english: `Great job. ${practice.expectedNum} (or ${practice.expectedNum}/1) is completely right.`,
+                hinglish: `Bahut badhiya. ${practice.expectedNum} (ya ${practice.expectedNum}/1) bilkul sahi hai.`,
+                hindi: `बहुत बढ़िया। ${practice.expectedNum} (या ${practice.expectedNum}/1) बिल्कुल सही है।`
+              })
+            : localized(lang, {
+                english: `You answered ${wholeVal}, which is not quite right. Hint: ${practice.hint}`,
+                hinglish: `Aapne ${wholeVal} kaha, yeh thoda galat hai. Hint: ${practice.hint}`,
+                hindi: `आपने ${wholeVal} कहा, यह सही नहीं है। संकेत: ${practice.hint}`
+              })
+        };
+      }
+    }
     return {
       parsed: false,
       correct: false,

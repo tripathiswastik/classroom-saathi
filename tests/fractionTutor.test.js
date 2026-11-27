@@ -110,3 +110,19 @@ test('allows overriding explanation language to hinglish or hindi for English qu
   assert.match(hindiLesson.explanation, /[\u0900-\u097F]/);
   assert.match(hindiLesson.practice.prompt, /[\u0900-\u097F]/);
 });
+
+test('flags chained "What is 32 by 4 by 6?" instead of silently simplifying 32/4', () => {
+  assert.equal(assessTranscriptClarity('What is 32 by 4 by 6?', 0.95).needsExtraCheck, true);
+  const res = buildFractionLesson('What is 32 by 4 by 6?');
+  assert.equal(res.supported, false);
+  assert.equal(res.topic, 'ambiguous');
+  assert.ok(Array.isArray(res.suggestions) && res.suggestions.length >= 2);
+});
+
+test('accepts whole-number practice answer when fraction simplifies to denominator 1', () => {
+  const lesson = buildFractionLesson('Simplify 32/4');
+  assert.equal(lesson.supported, true);
+  const res = evaluatePracticeAnswer('8', lesson.practice, 'english');
+  assert.equal(res.parsed, true);
+  assert.equal(res.correct, true);
+});

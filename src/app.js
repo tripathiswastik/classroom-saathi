@@ -130,7 +130,11 @@ function renderVisual(visual) {
   } else {
     const whole = Math.floor(p.num / p.den);
     const rem = p.num % p.den;
-    els.fractionVisual.appendChild(buildBarRow(`Improper (${whole} whole + ${rem}/${p.den})`, rem, p.den, false));
+    if (rem === 0) {
+      els.fractionVisual.appendChild(buildBarRow(`${whole} whole(s) (${p.num}/${p.den} = ${whole})`, p.den, p.den, false));
+    } else {
+      els.fractionVisual.appendChild(buildBarRow(`Improper (${whole} whole + ${rem}/${p.den})`, rem, p.den, false));
+    }
   }
 
   if (visual.secondary) {
