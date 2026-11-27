@@ -767,6 +767,9 @@ function outOfScopeResponse(lang) {
 }
 
 function ambiguousFractionResponse(normalized, lang) {
+  const heard = String(normalized || '').replace(/\s+/g, ' ').trim();
+  const hasRegexArtifact = /\(\?:|\\[dDsSwW][+*?]?|(?:[\w-]+\|){2,}/.test(heard);
+  const safeHeard = !hasRegexArtifact && heard.length <= 180 ? heard : null;
   return {
     supported: false,
     topic: 'ambiguous',
@@ -777,9 +780,15 @@ function ambiguousFractionResponse(normalized, lang) {
       hindi: 'यह भिन्न प्रश्न थोड़ा अस्पष्ट लगा'
     }),
     explanation: localized(lang, {
-      english: `I heard "${normalized}", which has chained numbers or an unclear split (for example, did you mean two fractions like 3/2 and 4/6?). I do not want to guess the wrong numbers. Please edit your question or pick a clear format below.`,
-      hinglish: `Mujhe "${normalized}" sunai diya, jisme numbers lagatar jud gaye hain (jaise shayad aap 3/2 aur 4/6 poochna chahte the). Galat guess karne se behtar hai aap sawaal edit karein ya neeche diye example try karein.`,
-      hindi: `मुझे "${normalized}" सुनाई दिया, जिसमें संख्याएँ लगातार जुड़ी हैं (जैसे शायद आप 3/2 और 4/6 पूछना चाहते थे)। गलत अनुमान लगाने के बजाय कृपया अपना प्रश्न सुधारें या नीचे दिए उदाहरण चुनें।`
+      english: safeHeard
+        ? `I heard "${safeHeard}", but the numbers are hard to separate. I do not want to guess. Please edit your question or choose a clear example below.`
+        : 'I could not read the recognized words clearly enough to check the fractions. Please edit your question or choose a clear example below.',
+      hinglish: safeHeard
+        ? `Mujhe "${safeHeard}" sunai diya, par numbers ko alag samajhna mushkil hai. Main guess nahi karunga. Sawaal edit karein ya neeche ek example chunein.`
+        : 'Mujhe bole gaye words theek se samajh nahi aaye. Sawaal edit karein ya neeche ek example chunein.',
+      hindi: safeHeard
+        ? `मुझे "${safeHeard}" सुनाई दिया, लेकिन संख्याओं को अलग करना मुश्किल है। मैं अनुमान नहीं लगाऊँगा। कृपया सवाल सुधारें या नीचे से एक उदाहरण चुनें।`
+        : 'पहचाने गए शब्द स्पष्ट नहीं हैं। कृपया सवाल सुधारें या नीचे से एक उदाहरण चुनें।'
     }),
     suggestions: [
       'Compare 3/2 and 4/6',

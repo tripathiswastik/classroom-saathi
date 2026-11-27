@@ -121,6 +121,14 @@ test('flags chained "What is 32 by 4 by 6?" instead of silently simplifying 32/4
   assert.ok(Array.isArray(res.suggestions) && res.suggestions.length >= 2);
 });
 
+test('keeps regex-like recognition artifacts out of the unclear-question response', () => {
+  const corrupted = 'What is (?:\\d+|twenty four|twenty-five) by 6?';
+  const res = buildFractionLesson(corrupted);
+  assert.equal(res.topic, 'ambiguous');
+  assert.doesNotMatch(res.explanation, /\(\?:|\\d\+|twenty four\|/);
+  assert.match(res.explanation, /recognized words clearly enough/i);
+});
+
 test('accepts whole-number practice answer when fraction simplifies to denominator 1', () => {
   const lesson = buildFractionLesson('Simplify 32/4');
   assert.equal(lesson.supported, true);
