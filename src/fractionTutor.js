@@ -8,6 +8,7 @@ const HINGLISH_WORDS = new Set([
   'hoga', 'hogi', 'hain', 'hai', 'yeh', 'ye', 'woh', 'wo', 'batao', 'bataye',
   'samjhao', 'samajh', 'nahi', 'nhi', 'aur', 'mein', 'me', 'ko', 'ka', 'ki',
   'ke', 'se', 'par', 'barabar', 'bada', 'badi', 'chhota', 'chota', 'chhoti',
+  'sir', 'madam', 'didi', 'bhai', 'batta', 'bata', 'bataa', 'likhe', 'likhein',
   'sir', 'madam', 'didi', 'bhai', 'batta', 'batte', 'bate', 'bante', 'butta', 'butte',
   'bata', 'bataa', 'likhe', 'likhein', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau',
   'badlo', 'badle', 'badlein', 'jod', 'jodo', 'jodna', 'ghata', 'ghatao',
@@ -455,27 +456,27 @@ function solveAddSub(f1, f2, op, lang) {
   const sameDen = a.den === b.den;
   const stepText = sameDen
     ? localized(lang, {
-        english: `Since both denominators are already ${commonDen}, keep ${commonDen} at the bottom and compute ${a.num} ${signLabel} ${b.num} = ${rawNum}. Answer: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
-        hinglish: `Dono ka denominator pehle se ${commonDen} hai, toh neeche ${commonDen} hi rakho aur upar ${a.num} ${signLabel} ${b.num} = ${rawNum} karo. Jawab: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
-        hindi: `दोनों का हर पहले से ${commonDen} है, इसलिए नीचे ${commonDen} रखें और ऊपर ${a.num} ${signLabel} ${b.num} = ${rawNum} करें। उत्तर: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}।`
-      })
+      english: `Since both denominators are already ${commonDen}, keep ${commonDen} at the bottom and compute ${a.num} ${signLabel} ${b.num} = ${rawNum}. Answer: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+      hinglish: `Dono ka denominator pehle se ${commonDen} hai, toh neeche ${commonDen} hi rakho aur upar ${a.num} ${signLabel} ${b.num} = ${rawNum} karo. Jawab: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+      hindi: `दोनों का हर पहले से ${commonDen} है, इसलिए नीचे ${commonDen} रखें और ऊपर ${a.num} ${signLabel} ${b.num} = ${rawNum} करें। उत्तर: ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}।`
+    })
     : localized(lang, {
-        english: `First make the denominators equal (${commonDen}): ${f1.raw} = ${aScaled}/${commonDen} and ${f2.raw} = ${bScaled}/${commonDen}. Now compute ${aScaled} ${signLabel} ${bScaled} = ${rawNum}, giving ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
-        hinglish: `Pehle denominator barabar (${commonDen}) banao: ${f1.raw} = ${aScaled}/${commonDen} aur ${f2.raw} = ${bScaled}/${commonDen}. Ab ${aScaled} ${signLabel} ${bScaled} = ${rawNum} karo, yani ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
-        hindi: `पहले दोनों का हर बराबर (${commonDen}) बनाएं: ${f1.raw} = ${aScaled}/${commonDen} और ${f2.raw} = ${bScaled}/${commonDen}। अब ${aScaled} ${signLabel} ${bScaled} = ${rawNum}, यानी ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}।`
-      });
+      english: `First make the denominators equal (${commonDen}): ${f1.raw} = ${aScaled}/${commonDen} and ${f2.raw} = ${bScaled}/${commonDen}. Now compute ${aScaled} ${signLabel} ${bScaled} = ${rawNum}, giving ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+      hinglish: `Pehle denominator barabar (${commonDen}) banao: ${f1.raw} = ${aScaled}/${commonDen} aur ${f2.raw} = ${bScaled}/${commonDen}. Ab ${aScaled} ${signLabel} ${bScaled} = ${rawNum} karo, yani ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}.`,
+      hindi: `पहले दोनों का हर बराबर (${commonDen}) बनाएं: ${f1.raw} = ${aScaled}/${commonDen} और ${f2.raw} = ${bScaled}/${commonDen}। अब ${aScaled} ${signLabel} ${bScaled} = ${rawNum}, यानी ${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}।`
+    });
 
   const practicePrompt = op === '-'
     ? localized(lang, {
-        english: 'Practice: What is 3/4 - 1/4? (Give your answer in simplest form.)',
-        hinglish: 'Practice: 3/4 - 1/4 kitna hoga? (Simplest form mein batao.)',
-        hindi: 'अभ्यास: 3/4 - 1/4 कितना होगा? (सरलतम रूप में बताएं।)'
-      })
+      english: 'Practice: What is 3/4 - 1/4? (Give your answer in simplest form.)',
+      hinglish: 'Practice: 3/4 - 1/4 kitna hoga? (Simplest form mein batao.)',
+      hindi: 'अभ्यास: 3/4 - 1/4 कितना होगा? (सरलतम रूप में बताएं।)'
+    })
     : localized(lang, {
-        english: 'Practice: What is 1/4 + 1/4? (Give your answer in simplest form.)',
-        hinglish: 'Practice: 1/4 + 1/4 kitna hoga? (Simplest form mein batao.)',
-        hindi: 'अभ्यास: 1/4 + 1/4 कितना होगा? (सरलतम रूप में बताएं।)'
-      });
+      english: 'Practice: What is 1/4 + 1/4? (Give your answer in simplest form.)',
+      hinglish: 'Practice: 1/4 + 1/4 kitna hoga? (Simplest form mein batao.)',
+      hindi: 'अभ्यास: 1/4 + 1/4 कितना होगा? (सरलतम रूप में बताएं।)'
+    });
 
   return {
     supported: true,
@@ -698,7 +699,7 @@ export function buildFractionLesson(transcript, preferredLang = null) {
   }
 
   if (hasChainedOrAmbiguousMath(normalized)) {
-    return ambiguousFractionResponse(normalized, lang);
+    return ambiguousFractionResponse(transcript, lang);
   }
 
   const wantsMixed = /(mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
@@ -758,15 +759,15 @@ export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
       correct,
       feedback: correct
         ? localized(lang, {
-            english: `Correct. ${practice.expectedNumber} is the denominator (total equal parts).`,
-            hinglish: `Bilkul sahi. ${practice.expectedNumber} denominator hai (kul barabar hisse).`,
-            hindi: `बिल्कुल सही। ${practice.expectedNumber} हर (कुल बराबर भाग) है।`
-          })
+          english: `Correct. ${practice.expectedNumber} is the denominator (total equal parts).`,
+          hinglish: `Bilkul sahi. ${practice.expectedNumber} denominator hai (kul barabar hisse).`,
+          hindi: `बिल्कुल सही। ${practice.expectedNumber} हर (कुल बराबर भाग) है।`
+        })
         : localized(lang, {
-            english: `Not quite — you answered ${val}. Hint: ${practice.hint}`,
-            hinglish: `Thoda sa chook gaye — aapne ${val} kaha. Hint: ${practice.hint}`,
-            hindi: `थोड़ा चूक गए — आपने ${val} कहा। संकेत: ${practice.hint}`
-          })
+          english: `Not quite — you answered ${val}. Hint: ${practice.hint}`,
+          hinglish: `Thoda sa chook gaye — aapne ${val} kaha. Hint: ${practice.hint}`,
+          hindi: `थोड़ा चूक गए — आपने ${val} कहा। संकेत: ${practice.hint}`
+        })
     };
   }
 

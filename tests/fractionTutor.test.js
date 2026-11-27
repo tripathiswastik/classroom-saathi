@@ -116,6 +116,8 @@ test('flags chained "What is 32 by 4 by 6?" instead of silently simplifying 32/4
   const res = buildFractionLesson('What is 32 by 4 by 6?');
   assert.equal(res.supported, false);
   assert.equal(res.topic, 'ambiguous');
+  assert.match(res.explanation, /What is 32 by 4 by 6\?/);
+  assert.doesNotMatch(res.explanation, /twenty four/);
   assert.ok(Array.isArray(res.suggestions) && res.suggestions.length >= 2);
 });
 
