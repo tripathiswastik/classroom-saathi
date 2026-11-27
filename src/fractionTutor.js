@@ -935,6 +935,11 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return solveZeroDenominator(lang);
   }
 
+  const hasUnsupportedTopic = /(\*|×|÷|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\bdivision\b|\bbhag\b|\breciprocal\b|\bdecimal\b|\bpercent|\bpercentage\b|\bpratishat\b|\bword problem|\bnumber line\b|\bratio\b|\balgebra\b|गुणा|भाग|दशमलव|प्रतिशत)/i.test(lower);
+  if (hasUnsupportedTopic || (items.length >= 2 && /\bdivide\b/i.test(lower))) {
+    return outOfScopeResponse(lang);
+  }
+
   if (hasChainedOrAmbiguousMath(normalized)) {
     return ambiguousFractionResponse(transcript, lang);
   }
@@ -943,7 +948,9 @@ export function buildFractionLesson(transcript, preferredLang = null) {
   const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bjood|\bghata|जोड़|घटा)/i.test(lower);
   const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
   const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
-  const wantsBasics = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
+  const hasFractionTerm = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
+  const hasBasicsCue = /(numerator|denominator|ansh|har|अंश|हर|what is|meaning|define|explain|basics|kya hota|kya hai|ke baare|samjha|bata|क्या होता|क्या है|समझा)/i.test(lower);
+  const wantsBasics = hasFractionTerm && hasBasicsCue;
 
   if (items.length >= 2 && wantsAddSub) {
     const op = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower) ? '-' : '+';
@@ -974,7 +981,7 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return solveEquivalentConcept(lang);
   }
 
-  if (wantsBasics) {
+  if (wantsBasics && items.length <= 1) {
     return solveBasics(items[0] || null, lang);
   }
 

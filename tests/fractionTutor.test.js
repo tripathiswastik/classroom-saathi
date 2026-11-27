@@ -184,3 +184,17 @@ test('explains simplify and equivalent concepts when no numbers are given', () =
   assert.equal(equiv.topic, 'compare');
   assert.match(equiv.title, /equivalent/i);
 });
+
+test('does not answer unsupported fraction topics with unrelated basics fallback', () => {
+  for (const query of [
+    'How do you multiply fractions?',
+    'Fraction ko decimal mein kaise badlein?',
+    'Multiply fractions 3/4 and 2/5',
+    'Divide 3/4 by 1/2'
+  ]) {
+    const res = buildFractionLesson(query);
+    assert.equal(res.supported, false, `${query} should be marked unsupported`);
+    assert.equal(res.topic, 'out_of_scope', `${query} should route to out_of_scope`);
+    assert.equal(res.practice, undefined, `${query} should not emit a practice question`);
+  }
+});
