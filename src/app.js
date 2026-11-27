@@ -15,6 +15,7 @@ const caps = getSpeechCapabilities();
 const state = {
   recognitionLang: 'en-IN',
   activeRecognizer: null,
+  confirmedQuestion: '',
   currentLesson: null,
   lastSpokenAudioText: '',
   lastLanguageMix: 'english'
@@ -41,6 +42,7 @@ const els = {
   lessonCard: document.getElementById('lessonCard'),
   confirmedQuestionText: document.getElementById('confirmedQuestionText'),
   lessonTitle: document.getElementById('lessonTitle'),
+  lessonLangPills: document.querySelectorAll('.lesson-lang-pill'),
   replayAudioBtn: document.getElementById('replayAudioBtn'),
   stopAudioBtn: document.getElementById('stopAudioBtn'),
   audioNotice: document.getElementById('audioNotice'),
@@ -173,13 +175,22 @@ function showConfirmationStep(transcript, confidence = null) {
   els.transcriptEdit.focus();
 }
 
-function renderLesson(questionText) {
+function syncLessonLangPills(langMix) {
+  els.lessonLangPills.forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.explainLang === langMix);
+  });
+}
+
+function renderLesson(questionText, preferredLang = null) {
   const clean = questionText.trim();
   if (!clean) return;
 
   stopSpeech();
-  const lesson = buildFractionLesson(clean);
+  const effectivePreferred = preferredLang || (state.recognitionLang === 'hi-IN' ? 'hindi' : null);
+  const lesson = buildFractionLesson(clean, effectivePreferred);
+  state.confirmedQuestion = clean;
   state.currentLesson = lesson;
+  syncLessonLangPills(lesson.language);
 
   els.askCard.classList.add('hidden');
   els.confirmCard.classList.add('hidden');
@@ -262,6 +273,7 @@ function resetSession() {
     state.activeRecognizer = null;
   }
 
+  state.confirmedQuestion = '';
   state.currentLesson = null;
   state.lastSpokenAudioText = '';
   els.questionInput.value = '';
@@ -325,6 +337,8 @@ function beginQuestionListening() {
   state.activeRecognizer = startSpeechCapture({
     lang: state.recognitionLang,
     onResult: ({ transcript, confidence }) => {
+      els.voiceStatus.textContent = '';
+      els.voiceStatus.classList.remove('error');
       showConfirmationStep(transcript, confidence);
     },
     onError: ({ message }) => {
@@ -359,6 +373,15 @@ els.rerecordBtn.addEventListener('click', () => {
   if (caps.sttAvailable) beginQuestionListening();
 });
 
+els.lessonLangPills.forEach((pill) => {
+  pill.addEventListener('click', () => {
+    const chosen = pill.dataset.explainLang;
+    if (state.confirmedQuestion && chosen) {
+      renderLesson(state.confirmedQuestion, chosen);
+    }
+  });
+});
+
 els.replayAudioBtn.addEventListener('click', () => {
   if (state.lastSpokenAudioText) {
     speakLessonAudio(state.lastSpokenAudioText, state.lastLanguageMix);
@@ -380,6 +403,8 @@ function beginPracticeListening() {
   state.activeRecognizer = startSpeechCapture({
     lang: state.recognitionLang,
     onResult: ({ transcript }) => {
+      els.practiceVoiceStatus.textContent = '';
+      els.practiceVoiceStatus.classList.remove('error');
       els.practiceVoiceConfirm.classList.remove('hidden');
       els.practiceSpokenEdit.value = transcript;
       els.practiceSpokenEdit.focus();

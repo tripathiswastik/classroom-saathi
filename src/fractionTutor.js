@@ -15,19 +15,19 @@ const HINGLISH_WORDS = new Set([
 ]);
 
 const NUMBER_WORDS = {
-  zero: 0, shunya: 0,
-  one: 1, ek: 1,
-  two: 2, do: 2,
-  three: 3, teen: 3,
-  four: 4, char: 4, chaar: 4,
-  five: 5, panch: 5, paanch: 5,
-  six: 6, chhe: 6, chhah: 6, che: 6,
-  seven: 7, saat: 7, sat: 7,
-  eight: 8, aath: 8, aat: 8,
-  nine: 9, nau: 9,
-  ten: 10, das: 10,
-  eleven: 11, gyarah: 11,
-  twelve: 12, barah: 12,
+  zero: 0, shunya: 0, 'शून्य': 0,
+  one: 1, ek: 1, 'एक': 1,
+  two: 2, do: 2, 'दो': 2,
+  three: 3, teen: 3, tin: 3, 'तीन': 3,
+  four: 4, char: 4, chaar: 4, 'चार': 4,
+  five: 5, panch: 5, paanch: 5, 'पाँच': 5, 'पांच': 5,
+  six: 6, chhe: 6, chhah: 6, che: 6, 'छह': 6, 'छः': 6,
+  seven: 7, saat: 7, sat: 7, 'सात': 7,
+  eight: 8, aath: 8, aat: 8, 'आठ': 8,
+  nine: 9, nau: 9, 'नौ': 9,
+  ten: 10, das: 10, 'दस': 10,
+  eleven: 11, gyarah: 11, 'ग्यारह': 11,
+  twelve: 12, barah: 12, 'बारह': 12,
   thirteen: 13, terah: 13,
   fourteen: 14, chaudah: 14,
   fifteen: 15, pandrah: 15,
@@ -98,41 +98,48 @@ function parseNumberToken(token) {
   return null;
 }
 
+const DEVANAGARI_DIGITS = {
+  '०': '0', '१': '1', '२': '2', '३': '3', '४': '4',
+  '५': '5', '६': '6', '७': '7', '८': '8', '९': '9'
+};
+
 /**
- * Normalizes spoken forms ("6 by 8", "teen batta chaar", "three fourths", "half")
- * into slash notation ("6/8", "3/4", "1/2") without mangling normal prose.
+ * Normalizes spoken forms ("6 by 8", "teen batta chaar", "Teen Bante Chaar.", "three fourths")
+ * into slash notation ("6/8", "3/4") without mangling normal prose.
  */
 export function normalizeSpokenMath(text) {
-  let out = String(text || '').trim();
+  let out = String(text || '')
+    .replace(/[०-९]/g, (ch) => DEVANAGARI_DIGITS[ch] || ch)
+    .trim();
 
   // Mixed spoken: "2 and 1/3" or "2 sahi 1/3" or "two and one third"
   out = out.replace(
-    new RegExp(`\\b(${NUM_TOKEN_PATTERN})\\s+(?:and|sahi)\\s+(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})\\b`, 'gi'),
-    (_, w, n, ord) => {
+    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s+(?:and|sahi)\\s+(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
+    (match, prefix, w, n, ord) => {
       const wn = parseNumberToken(w);
       const nn = parseNumberToken(n);
       const dn = ORDINAL_DENOMINATORS[ord.toLowerCase()];
-      return wn !== null && nn !== null && dn ? `${wn} ${nn}/${dn}` : _;
+      return wn !== null && nn !== null && dn ? `${prefix}${wn} ${nn}/${dn}` : match;
     }
   );
 
-  // "6 by 8", "6 upon 8", "6 over 8", "6 out of 8", "6 batta 8", "6 bata 8", "6 बटा 8"
+  // "6 by 8", "6 upon 8", "6 over 8", "6 out of 8", "teen batta chaar", "Teen Bante Chaar", "तीन बटे चार"
   out = out.replace(
-    new RegExp(`(${NUM_TOKEN_PATTERN})\\s*(?:\\/|by|upon|over|out of|batta|bataa|bata|बटा|बट्टा)\\s*(${NUM_TOKEN_PATTERN})`, 'gi'),
-    (match, a, b) => {
+    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s*(?:\\/|by|upon|over|out of|batte|bate|batee|bante|batta|bataa|bata|बटा|बट्टा|बटे|बट्टे|बते)\\s*(${NUM_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
+    (match, prefix, a, b) => {
       const na = parseNumberToken(a);
       const nb = parseNumberToken(b);
-      return na !== null && nb !== null ? `${na}/${nb}` : match;
+      return na !== null && nb !== null ? `${prefix}${na}/${nb}` : match;
     }
   );
 
   // "three fourths", "one half", "two thirds"
   out = out.replace(
-    new RegExp(`\\b(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})\\b`, 'gi'),
-    (match, n, ord) => {
+    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
+    (match, prefix, n, ord) => {
       const nn = parseNumberToken(n);
       const dn = ORDINAL_DENOMINATORS[ord.toLowerCase()];
-      return nn !== null && dn ? `${nn}/${dn}` : match;
+      return nn !== null && dn ? `${prefix}${nn}/${dn}` : match;
     }
   );
 
@@ -642,8 +649,11 @@ function outOfScopeResponse(lang) {
 /**
  * Generates a structured fraction lesson and practice question from a confirmed transcript.
  */
-export function buildFractionLesson(transcript) {
-  const lang = detectLanguageMix(transcript);
+export function buildFractionLesson(transcript, preferredLang = null) {
+  const validLang = preferredLang === 'english' || preferredLang === 'hinglish' || preferredLang === 'hindi'
+    ? preferredLang
+    : null;
+  const lang = validLang || detectLanguageMix(transcript);
   const { normalized, items } = extractFractions(transcript);
   const lower = normalized.toLowerCase();
 
@@ -655,7 +665,7 @@ export function buildFractionLesson(transcript) {
   const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bghata|जोड़|घटा)/i.test(lower);
   const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
   const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
-  const wantsBasics = /(fraction|numerator|denominator|bhinn|ansh|har|meaning|kya hota|what is|samjhao|भिन्न|अंश|हर)/i.test(lower);
+  const wantsBasics = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
 
   if (items.length >= 2 && wantsAddSub) {
     const op = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower) ? '-' : '+';

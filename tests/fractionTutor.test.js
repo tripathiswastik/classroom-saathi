@@ -79,3 +79,31 @@ test('handles unsimplified equivalent practice answers with a gentle hint', () =
   assert.equal(res.correct, false);
   assert.match(res.feedback, /3\/4/);
 });
+
+test('rejects generic "What is ..." non-fraction questions as out of scope', () => {
+  const res = buildFractionLesson('What is the data structure?');
+  assert.equal(res.supported, false);
+  assert.equal(res.topic, 'out_of_scope');
+});
+
+test('parses Hindi/Hinglish spoken STT variants like "Teen Bante Chaar." and Devanagari', () => {
+  assert.equal(normalizeSpokenMath('Teen Bante Chaar.'), '3/4.');
+  assert.equal(normalizeSpokenMath('तीन बटे चार।'), '3/4।');
+
+  const lesson = buildFractionLesson('Simplify 6/8', 'hinglish');
+  const check = evaluatePracticeAnswer('Teen Bante Chaar.', lesson.practice, lesson.language);
+  assert.equal(check.parsed, true);
+  assert.equal(check.correct, true);
+});
+
+test('allows overriding explanation language to hinglish or hindi for English questions', () => {
+  const hinglishLesson = buildFractionLesson('Simplify 6/8', 'hinglish');
+  assert.equal(hinglishLesson.language, 'hinglish');
+  assert.match(hinglishLesson.explanation, /divide/);
+  assert.match(hinglishLesson.practice.prompt, /Ab aap batao/);
+
+  const hindiLesson = buildFractionLesson('Simplify 6/8', 'hindi');
+  assert.equal(hindiLesson.language, 'hindi');
+  assert.match(hindiLesson.explanation, /[\u0900-\u097F]/);
+  assert.match(hindiLesson.practice.prompt, /[\u0900-\u097F]/);
+});
