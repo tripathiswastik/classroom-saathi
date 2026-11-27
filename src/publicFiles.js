@@ -1,0 +1,18 @@
+const PUBLIC_FILES = new Map([
+  ['/', 'index.html'],
+  ['/index.html', 'index.html'],
+  ['/styles.css', 'styles.css'],
+  ['/src/app.js', 'src/app.js'],
+  ['/src/fractionTutor.js', 'src/fractionTutor.js'],
+  ['/src/speechAdapter.js', 'src/speechAdapter.js']
+]);
+
+export function getPublicAsset(pathname) {
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(pathname);
+  } catch {
+    return null;
+  }
+  return PUBLIC_FILES.get(decodedPath) || null;
+}
