@@ -128,3 +128,17 @@ test('accepts whole-number practice answer when fraction simplifies to denominat
   assert.equal(res.parsed, true);
   assert.equal(res.correct, true);
 });
+
+test('parses multi-fraction Hinglish STT sums like "Ek badi teen plus Ek bade chaar..."', () => {
+  const q = 'Ek badi teen plus Ek bade chaar plus Ek bade dus Ek bade barah Ek bade solah khud jood bataao.';
+  const lesson = buildFractionLesson(q);
+  assert.equal(lesson.supported, true);
+  assert.equal(lesson.topic, 'add_sub');
+  assert.equal(lesson.language, 'hinglish');
+  assert.match(lesson.explanation, /240/);
+  assert.match(lesson.explanation, /199\/240/);
+
+  const ans = evaluatePracticeAnswer('1', lesson.practice, 'hinglish');
+  assert.equal(ans.parsed, true);
+  assert.equal(ans.correct, true);
+});

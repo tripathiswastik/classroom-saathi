@@ -88,7 +88,7 @@ function initCapabilities() {
 }
 
 function buildBarRow(label, num, den, altColor = false) {
-  const safeDen = Math.max(1, Math.min(16, den));
+  const safeDen = Math.max(1, den);
   const safeNum = Math.max(0, Math.min(safeDen, num));
 
   const row = document.createElement('div');
@@ -100,15 +100,26 @@ function buildBarRow(label, num, den, altColor = false) {
 
   const bar = document.createElement('div');
   bar.className = 'fraction-bar';
-  bar.style.gridTemplateColumns = `repeat(${safeDen}, 1fr)`;
 
-  for (let i = 0; i < safeDen; i += 1) {
-    const cell = document.createElement('div');
-    cell.className = 'fraction-cell';
-    if (i < safeNum) {
-      cell.classList.add(altColor ? 'shaded-alt' : 'shaded');
+  if (safeDen <= 16) {
+    bar.style.gridTemplateColumns = `repeat(${safeDen}, 1fr)`;
+    for (let i = 0; i < safeDen; i += 1) {
+      const cell = document.createElement('div');
+      cell.className = 'fraction-cell';
+      if (i < safeNum) {
+        cell.classList.add(altColor ? 'shaded-alt' : 'shaded');
+      }
+      bar.appendChild(cell);
     }
-    bar.appendChild(cell);
+  } else {
+    const pct = Math.round((safeNum / safeDen) * 100);
+    bar.style.gridTemplateColumns = `${pct}% ${100 - pct}%`;
+    const filled = document.createElement('div');
+    filled.className = `fraction-cell ${altColor ? 'shaded-alt' : 'shaded'}`;
+    const rest = document.createElement('div');
+    rest.className = 'fraction-cell';
+    bar.appendChild(filled);
+    bar.appendChild(rest);
   }
 
   row.appendChild(cap);

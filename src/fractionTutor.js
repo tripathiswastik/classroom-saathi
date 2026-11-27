@@ -10,8 +10,8 @@ const HINGLISH_WORDS = new Set([
   'ke', 'se', 'par', 'barabar', 'bada', 'badi', 'chhota', 'chota', 'chhoti',
   'sir', 'madam', 'didi', 'bhai', 'batta', 'bata', 'bataa', 'likhe', 'likhein',
   'sir', 'madam', 'didi', 'bhai', 'batta', 'batte', 'bate', 'bante', 'butta', 'butte',
-  'bata', 'bataa', 'likhe', 'likhein', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau',
-  'badlo', 'badle', 'badlein', 'jod', 'jodo', 'jodna', 'ghata', 'ghatao',
+  'bade', 'badi', 'bata', 'bataa', 'likhe', 'likhein', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'dus',
+  'badlo', 'badle', 'badlein', 'jod', 'jood', 'jodo', 'jodna', 'ghata', 'ghatao',
   'ghatana', 'sahi', 'galat', 'jawab', 'bhinn', 'ansh', 'har', 'saral', 'kaat',
   'kaatein', 'karo', 'karna', 'aasan', 'haan', 'han', 'theek', 'thik'
 ]);
@@ -27,7 +27,7 @@ const NUMBER_WORDS = {
   seven: 7, saat: 7, sat: 7, 'सात': 7,
   eight: 8, aath: 8, aat: 8, 'आठ': 8,
   nine: 9, nau: 9, 'नौ': 9,
-  ten: 10, das: 10, 'दस': 10,
+  ten: 10, das: 10, dus: 10, 'दस': 10,
   eleven: 11, gyarah: 11, 'ग्यारह': 11,
   twelve: 12, barah: 12, 'बारह': 12,
   thirteen: 13, terah: 13,
@@ -125,9 +125,9 @@ export function normalizeSpokenMath(text) {
     }
   );
 
-  // "6 by 8", "6 upon 8", "6 over 8", "6 out of 8", "teen batta chaar", "Teen Bante Chaar", "तीन बटे चार"
+  // "6 by 8", "6 upon 8", "6 over 8", "6 out of 8", "teen batta chaar", "Teen Bante Chaar", "Ek bade chaar", "तीन बटे चार"
   out = out.replace(
-    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s*(?:\\/|by|upon|over|out of|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta|बटा|बट्टा|बटे|बट्टे|बते|बंते|बन्ते)\\s*(${NUM_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
+    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s*(?:\\/|by|upon|over|out of|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta|bade|badi|बटा|बट्टा|बटे|बट्टे|बते|बंते|बन्ते)\\s*(${NUM_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
     (match, prefix, a, b) => {
       const na = parseNumberToken(a);
       const nb = parseNumberToken(b);
@@ -150,7 +150,7 @@ export function normalizeSpokenMath(text) {
   out = out.replace(/\b(quarter|chauthai)\b/gi, '1/4');
 
   // Spoken operators between fractions
-  out = out.replace(/\b(plus|jod|jodo|add)\b/gi, '+');
+  out = out.replace(/\b(plus|jod|jood|jodo|add)\b/gi, '+');
   out = out.replace(/\b(minus|ghata|ghatao|subtract)\b/gi, '-');
 
   return out;
@@ -162,11 +162,25 @@ export function normalizeSpokenMath(text) {
 export function extractFractions(text) {
   const normalized = normalizeSpokenMath(text);
   const items = [];
+  const simpleMatches = [];
+  const simpleRe = /(\d+)\s*\/\s*(\d+)/g;
+  let m;
+  while ((m = simpleRe.exec(normalized)) !== null) {
+    simpleMatches.push({
+      start: m.index,
+      end: m.index + m[0].length,
+      num: Number.parseInt(m[1], 10),
+      den: Number.parseInt(m[2], 10),
+      raw: `${m[1]}/${m[2]}`
+    });
+  }
+
   const mixedRe = /(\d+)\s+(?:(?:and|sahi)\s+)?(\d+)\s*\/\s*(\d+)/g;
   const usedRanges = [];
-
-  let m;
   while ((m = mixedRe.exec(normalized)) !== null) {
+    const wholeStart = m.index;
+    const wholeInSimple = simpleMatches.some((s) => wholeStart >= s.start && wholeStart < s.end);
+    if (wholeInSimple) continue;
     usedRanges.push([m.index, m.index + m[0].length]);
     items.push({
       type: 'mixed',
@@ -178,17 +192,16 @@ export function extractFractions(text) {
     });
   }
 
-  const simpleRe = /(\d+)\s*\/\s*(\d+)/g;
-  while ((m = simpleRe.exec(normalized)) !== null) {
-    const insideMixed = usedRanges.some(([start, end]) => m.index >= start && m.index < end);
+  for (const s of simpleMatches) {
+    const insideMixed = usedRanges.some(([start, end]) => s.start >= start && s.start < end);
     if (insideMixed) continue;
     items.push({
       type: 'simple',
       whole: 0,
-      num: Number.parseInt(m[1], 10),
-      den: Number.parseInt(m[2], 10),
-      raw: `${m[1]}/${m[2]}`,
-      index: m.index
+      num: s.num,
+      den: s.den,
+      raw: s.raw,
+      index: s.start
     });
   }
 
@@ -437,6 +450,71 @@ function solveCompare(f1, f2, lang) {
       visualAfter: buildVisual('compare', { num: 2, den: 3 }, { num: 3, den: 5 }, '2/3 > 3/5')
     },
     visual: buildVisual('compare', { num: a.num, den: a.den }, { num: b.num, den: b.den }, `${f1.raw} vs ${f2.raw}`)
+  };
+}
+
+function solveAddSubMany(items, op, lang) {
+  if (items.length === 2) {
+    return solveAddSub(items[0], items[1], op, lang);
+  }
+
+  const improperItems = items.map(toImproper);
+  const commonDen = improperItems.reduce((acc, f) => lcm(acc, f.den), 1);
+  const scaled = improperItems.map((f, idx) => ({
+    raw: items[idx].raw,
+    num: f.num * (commonDen / f.den)
+  }));
+  const rawNum = scaled.reduce((acc, item, idx) => (
+    idx === 0 ? item.num : (op === '-' ? acc - item.num : acc + item.num)
+  ), 0);
+  const signLabel = op === '-' ? '-' : '+';
+  const g = gcd(Math.abs(rawNum), commonDen);
+  const simpNum = rawNum / g;
+  const simpDen = commonDen / g;
+
+  const expr = items.map((f) => f.raw).join(` ${signLabel} `);
+  const convertedList = scaled.map((s) => `${s.raw} = ${s.num}/${commonDen}`).join(', ');
+  const numSumExpr = scaled.map((s) => s.num).join(` ${signLabel} `);
+  const finalStr = `${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}`;
+
+  const explanation = localized(lang, {
+    english: `Find the common denominator (LCM) of all ${items.length} fractions: ${commonDen}. Convert each: ${convertedList}. Now compute ${numSumExpr} = ${rawNum}, giving ${finalStr}.`,
+    hinglish: `Sabhi ${items.length} fractions ka common denominator (LCM) ${commonDen} hoga. Har fraction ko badlo: ${convertedList}. Ab upar ${numSumExpr} = ${rawNum} karo, toh jawab ${finalStr} aayega.`,
+    hindi: `सभी ${items.length} भिन्नों का समान हर (LCM) ${commonDen} होगा। हर भिन्न को बदलें: ${convertedList}। अब अंशों को हल करें: ${numSumExpr} = ${rawNum}, यानी उत्तर ${finalStr} होगा।`
+  });
+
+  return {
+    supported: true,
+    topic: 'add_sub',
+    language: lang,
+    title: localized(lang, {
+      english: `${op === '-' ? 'Subtracting' : 'Adding'} ${expr}`,
+      hinglish: `${expr} solve karna`,
+      hindi: `${expr} हल करना`
+    }),
+    explanation,
+    workedExample: localized(lang, {
+      english: 'Worked example: 1/3 + 1/6 → 1/3 = 2/6, so 2/6 + 1/6 = 3/6 = 1/2.',
+      hinglish: 'Example: 1/3 + 1/6 → 1/3 = 2/6 hota hai, toh 2/6 + 1/6 = 3/6 = 1/2.',
+      hindi: 'उदाहरण: 1/3 + 1/6 → 1/3 = 2/6 होता है, इसलिए 2/6 + 1/6 = 3/6 = 1/2।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: What is 1/2 + 1/4 + 1/4? (Give your answer in simplest form.)',
+        hinglish: 'Practice: 1/2 + 1/4 + 1/4 kitna hoga? (Simplest form mein batao.)',
+        hindi: 'अभ्यास: 1/2 + 1/4 + 1/4 कितना होगा? (सरलतम रूप में बताएं।)'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 1,
+      expectedDen: 1,
+      hint: localized(lang, {
+        english: '1/2 = 2/4, so 2/4 + 1/4 + 1/4 = 4/4 = 1.',
+        hinglish: '1/2 = 2/4 hota hai, toh 2/4 + 1/4 + 1/4 = 4/4 = 1.',
+        hindi: '1/2 = 2/4 होता है, इसलिए 2/4 + 1/4 + 1/4 = 4/4 = 1।'
+      }),
+      visualAfter: buildVisual('single', { num: 4, den: 4 }, null, '4/4 = 1')
+    },
+    visual: buildVisual('compare', { num: Math.min(Math.max(0, simpNum), simpDen), den: simpDen }, { num: improperItems[0].num, den: improperItems[0].den }, `${simpNum}/${simpDen}`)
   };
 }
 
@@ -703,14 +781,14 @@ export function buildFractionLesson(transcript, preferredLang = null) {
   }
 
   const wantsMixed = /(mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
-  const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bghata|जोड़|घटा)/i.test(lower);
+  const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bjood|\bghata|जोड़|घटा)/i.test(lower);
   const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
   const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
   const wantsBasics = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
 
   if (items.length >= 2 && wantsAddSub) {
     const op = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower) ? '-' : '+';
-    return solveAddSub(items[0], items[1], op, lang);
+    return solveAddSubMany(items, op, lang);
   }
 
   if (items.length >= 2 && wantsCompare) {
