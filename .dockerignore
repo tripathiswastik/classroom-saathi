@@ -1,5 +1,6 @@
 .env
 .git
+.github
 node_modules
 docs
 tests
