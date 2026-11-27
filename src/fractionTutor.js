@@ -40,8 +40,15 @@ const NUMBER_WORDS = {
   twenty: 20, bees: 20,
   'twenty one': 21, 'twenty-one': 21,
   'twenty four': 24, 'twenty-four': 24,
-  'twenty five': 25, 'twenty-five': 25,
-  thirty: 30, tees: 30
+  'twenty five': 25, 'twenty-five': 25, pachis: 25,
+  thirty: 30, tees: 30,
+  forty: 40, chalis: 40,
+  fifty: 50, pachas: 50,
+  sixty: 60,
+  seventy: 70, sattar: 70,
+  eighty: 80, assi: 80,
+  ninety: 90, nabbe: 90,
+  hundred: 100, sau: 100
 };
 
 const ORDINAL_DENOMINATORS = {
@@ -453,28 +460,45 @@ function solveCompare(f1, f2, lang) {
   };
 }
 
-function solveAddSubMany(items, op, lang) {
+function extractPerTermOps(normalized, items, defaultOp) {
+  const ops = ['+'];
+  for (let i = 1; i < items.length; i += 1) {
+    const prevEnd = items[i - 1].index + items[i - 1].raw.length;
+    const between = normalized.slice(prevEnd, items[i].index);
+    if (/(-|\bsubtract\b|\bghata|घटा)/i.test(between)) {
+      ops.push('-');
+    } else if (/(\+|\badd\b|\bjod|\bjood|जोड़)/i.test(between)) {
+      ops.push('+');
+    } else {
+      ops.push(defaultOp);
+    }
+  }
+  return ops;
+}
+
+function solveAddSubMany(items, defaultOp, lang, normalized = '') {
   if (items.length === 2) {
-    return solveAddSub(items[0], items[1], op, lang);
+    return solveAddSub(items[0], items[1], defaultOp, lang);
   }
 
+  const ops = extractPerTermOps(normalized, items, defaultOp);
   const improperItems = items.map(toImproper);
   const commonDen = improperItems.reduce((acc, f) => lcm(acc, f.den), 1);
   const scaled = improperItems.map((f, idx) => ({
     raw: items[idx].raw,
-    num: f.num * (commonDen / f.den)
+    num: f.num * (commonDen / f.den),
+    op: ops[idx]
   }));
   const rawNum = scaled.reduce((acc, item, idx) => (
-    idx === 0 ? item.num : (op === '-' ? acc - item.num : acc + item.num)
+    idx === 0 ? item.num : (item.op === '-' ? acc - item.num : acc + item.num)
   ), 0);
-  const signLabel = op === '-' ? '-' : '+';
   const g = gcd(Math.abs(rawNum), commonDen);
   const simpNum = rawNum / g;
   const simpDen = commonDen / g;
 
-  const expr = items.map((f) => f.raw).join(` ${signLabel} `);
+  const expr = items.map((f, idx) => (idx === 0 ? f.raw : `${ops[idx]} ${f.raw}`)).join(' ');
   const convertedList = scaled.map((s) => `${s.raw} = ${s.num}/${commonDen}`).join(', ');
-  const numSumExpr = scaled.map((s) => s.num).join(` ${signLabel} `);
+  const numSumExpr = scaled.map((s, idx) => (idx === 0 ? `${s.num}` : `${s.op} ${s.num}`)).join(' ');
   const finalStr = `${rawNum}/${commonDen}${g > 1 ? ` = ${simpNum}/${simpDen}` : ''}`;
 
   const explanation = localized(lang, {
@@ -483,12 +507,16 @@ function solveAddSubMany(items, op, lang) {
     hindi: `सभी ${items.length} भिन्नों का समान हर (LCM) ${commonDen} होगा। हर भिन्न को बदलें: ${convertedList}। अब अंशों को हल करें: ${numSumExpr} = ${rawNum}, यानी उत्तर ${finalStr} होगा।`
   });
 
+  const hasSub = ops.slice(1).includes('-');
+  const hasAdd = ops.slice(1).includes('+');
+  const opTitleEn = hasAdd && hasSub ? 'Solving' : (hasSub ? 'Subtracting' : 'Adding');
+
   return {
     supported: true,
     topic: 'add_sub',
     language: lang,
     title: localized(lang, {
-      english: `${op === '-' ? 'Subtracting' : 'Adding'} ${expr}`,
+      english: `${opTitleEn} ${expr}`,
       hinglish: `${expr} solve karna`,
       hindi: `${expr} हल करना`
     }),
@@ -788,7 +816,7 @@ export function buildFractionLesson(transcript, preferredLang = null) {
 
   if (items.length >= 2 && wantsAddSub) {
     const op = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower) ? '-' : '+';
-    return solveAddSubMany(items, op, lang);
+    return solveAddSubMany(items, op, lang, normalized);
   }
 
   if (items.length >= 2 && wantsCompare) {

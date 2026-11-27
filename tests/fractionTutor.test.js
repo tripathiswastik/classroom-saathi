@@ -142,3 +142,13 @@ test('parses multi-fraction Hinglish STT sums like "Ek badi teen plus Ek bade ch
   assert.equal(ans.parsed, true);
   assert.equal(ans.correct, true);
 });
+
+test('solves all 4 terms in "Give me some of one by 32 + 1 by 6 + 1 by 40 + 1 by 9."', () => {
+  const q = 'Give me some of one by 32 + 1 by 6 + 1 by 40 + 1 by 9.';
+  const lesson = buildFractionLesson(q);
+  assert.equal(lesson.supported, true);
+  assert.equal(lesson.topic, 'add_sub');
+  assert.match(lesson.title, /1\/32 \+ 1\/6 \+ 1\/40 \+ 1\/9/);
+  assert.match(lesson.explanation, /1440/);
+  assert.match(lesson.explanation, /481\/1440/);
+});
