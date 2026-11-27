@@ -160,3 +160,27 @@ test('solves all 4 terms in "Give me some of one by 32 + 1 by 6 + 1 by 40 + 1 by
   assert.match(lesson.explanation, /1440/);
   assert.match(lesson.explanation, /481\/1440/);
 });
+
+test('explains mixed fractions conceptually for "Mix fraction ke baare Mein bataao."', () => {
+  const lesson = buildFractionLesson('Mix fraction ke baare Mein bataao.');
+  assert.equal(lesson.supported, true);
+  assert.equal(lesson.topic, 'convert_mixed');
+  assert.equal(lesson.language, 'hinglish');
+  assert.match(lesson.title, /Mixed aur improper/i);
+  assert.match(lesson.explanation, /2 1\/3/);
+
+  const ans = evaluatePracticeAnswer('7/3', lesson.practice, lesson.language);
+  assert.equal(ans.correct, true);
+});
+
+test('explains simplify and equivalent concepts when no numbers are given', () => {
+  const simp = buildFractionLesson('How do you simplify fractions?');
+  assert.equal(simp.supported, true);
+  assert.equal(simp.topic, 'simplify');
+  assert.match(simp.title, /How to simplify/i);
+
+  const equiv = buildFractionLesson('What are equivalent fractions?');
+  assert.equal(equiv.supported, true);
+  assert.equal(equiv.topic, 'compare');
+  assert.match(equiv.title, /equivalent/i);
+});

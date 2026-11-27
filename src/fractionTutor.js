@@ -10,7 +10,7 @@ const HINGLISH_WORDS = new Set([
   'ke', 'se', 'par', 'barabar', 'bada', 'badi', 'chhota', 'chota', 'chhoti',
   'sir', 'madam', 'didi', 'bhai', 'batta', 'bata', 'bataa', 'likhe', 'likhein',
   'sir', 'madam', 'didi', 'bhai', 'batta', 'batte', 'bate', 'bante', 'butta', 'butte',
-  'bade', 'badi', 'bata', 'bataa', 'likhe', 'likhein', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'dus',
+  'bade', 'badi', 'bata', 'bataa', 'bataao', 'baare', 'samjhaao', 'likhe', 'likhein', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'dus',
   'badlo', 'badle', 'badlein', 'jod', 'jood', 'jodo', 'jodna', 'ghata', 'ghatao',
   'ghatana', 'sahi', 'galat', 'jawab', 'bhinn', 'ansh', 'har', 'saral', 'kaat',
   'kaatein', 'karo', 'karna', 'aasan', 'haan', 'han', 'theek', 'thik'
@@ -743,6 +743,128 @@ function solveBasics(frac, lang) {
   };
 }
 
+function solveMixedConcept(lang) {
+  return {
+    supported: true,
+    topic: 'convert_mixed',
+    language: lang,
+    title: localized(lang, {
+      english: 'Understanding mixed and improper fractions',
+      hinglish: 'Mixed aur improper fraction samajhna',
+      hindi: 'मिश्र (Mixed) और विषम (Improper) भिन्न समझना'
+    }),
+    explanation: localized(lang, {
+      english: 'A mixed fraction has a whole number and a proper fraction together, like 2 1/3 (2 wholes + 1/3). You can rewrite it as an improper fraction (7/3), where the top number is bigger than the bottom number.',
+      hinglish: 'Mixed fraction mein ek poora number (whole number) aur ek fraction saath hote hain, jaise 2 1/3 (2 poora + 1/3). Ise improper fraction (7/3) mein bhi likh sakte hain, jahan upar wala number neeche wale se bada hota hai.',
+      hindi: 'मिश्र भिन्न में एक पूर्ण संख्या और एक भिन्न साथ होते हैं, जैसे 2 1/3 (2 पूरा + 1/3)। इसे विषम भिन्न (7/3) में भी लिख सकते हैं, जहाँ ऊपर की संख्या नीचे की संख्या से बड़ी होती है।'
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 1 3/4 = (1 × 4 + 3)/4 = 7/4. Going back: 7 ÷ 4 gives 1 whole and remainder 3, so 7/4 = 1 3/4.',
+      hinglish: 'Example: 1 3/4 = (1 × 4 + 3)/4 = 7/4. Wapas badalne ke liye 7 ÷ 4 karo: 1 poora aur 3 remainder, yani 7/4 = 1 3/4.',
+      hindi: 'उदाहरण: 1 3/4 = (1 × 4 + 3)/4 = 7/4। वापस बदलने के लिए 7 ÷ 4 करें: 1 पूर्ण और 3 शेष, यानी 7/4 = 1 3/4।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: Convert the mixed fraction 2 1/3 into an improper fraction.',
+        hinglish: 'Practice: Mixed fraction 2 1/3 ko improper fraction mein badlo.',
+        hindi: 'अभ्यास: मिश्र भिन्न 2 1/3 को विषम भिन्न में बदलें।'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 7,
+      expectedDen: 3,
+      hint: localized(lang, {
+        english: 'Multiply whole × bottom + top: (2 × 3) + 1 over 3.',
+        hinglish: 'Whole × neeche + upar karo: (2 × 3) + 1, aur neeche 3 rakho.',
+        hindi: 'पूर्ण × हर + अंश करें: (2 × 3) + 1, और नीचे 3 रखें।'
+      }),
+      visualAfter: buildVisual('single', { num: 7, den: 3 }, null, '2 1/3 = 7/3')
+    },
+    visual: buildVisual('single', { num: 7, den: 4 }, null, '1 3/4 = 7/4')
+  };
+}
+
+function solveSimplifyConcept(lang) {
+  return {
+    supported: true,
+    topic: 'simplify',
+    language: lang,
+    title: localized(lang, {
+      english: 'How to simplify a fraction',
+      hinglish: 'Fraction ko simplify kaise karte hain',
+      hindi: 'भिन्न को सरल (Simplify) कैसे करते हैं'
+    }),
+    explanation: localized(lang, {
+      english: 'To simplify a fraction, divide both the top number (numerator) and bottom number (denominator) by the same common factor until no number larger than 1 divides both.',
+      hinglish: 'Fraction simplify karne ke liye upar (numerator) aur neeche (denominator) dono ko ek hi common number se divide karte hain, jab tak dono aage aur na katein.',
+      hindi: 'भिन्न को सरल करने के लिए अंश और हर दोनों को एक ही साझा संख्या से भाग देते हैं, जब तक वे आगे और न कटें।'
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: For 6/8, both 6 and 8 divide by 2 → 6 ÷ 2 = 3 and 8 ÷ 2 = 4, so 6/8 = 3/4.',
+      hinglish: 'Example: 6/8 mein 6 aur 8 dono 2 se divide hote hain → 6 ÷ 2 = 3 aur 8 ÷ 2 = 4, toh 6/8 = 3/4.',
+      hindi: 'उदाहरण: 6/8 में 6 और 8 दोनों 2 से भाग होते हैं → 6 ÷ 2 = 3 और 8 ÷ 2 = 4, इसलिए 6/8 = 3/4।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: What does 4/6 become in simplest form?',
+        hinglish: 'Practice: 4/6 ko simplify karne par kya banega?',
+        hindi: 'अभ्यास: 4/6 को सरल करने पर क्या बनेगा?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 2,
+      expectedDen: 3,
+      unsimplifiedNum: 4,
+      unsimplifiedDen: 6,
+      hint: localized(lang, {
+        english: 'Divide both 4 and 6 by 2.',
+        hinglish: '4 aur 6 dono ko 2 se divide karo.',
+        hindi: '4 और 6 दोनों को 2 से भाग दें।'
+      }),
+      visualAfter: buildVisual('compare', { num: 4, den: 6 }, { num: 2, den: 3 }, '4/6 = 2/3')
+    },
+    visual: buildVisual('compare', { num: 6, den: 8 }, { num: 3, den: 4 }, '6/8 = 3/4')
+  };
+}
+
+function solveEquivalentConcept(lang) {
+  return {
+    supported: true,
+    topic: 'compare',
+    language: lang,
+    title: localized(lang, {
+      english: 'Comparing and equivalent fractions',
+      hinglish: 'Equivalent aur comparison fractions samajhna',
+      hindi: 'समतुल्य (Equivalent) और तुलना भिन्न समझना'
+    }),
+    explanation: localized(lang, {
+      english: 'Equivalent fractions look different but show the same amount—like 1/2 and 2/4. To compare two fractions with different bottoms, first make their denominators equal.',
+      hinglish: 'Equivalent fractions dikhne mein alag hote hain par value barabar hoti hai—jaise 1/2 aur 2/4. Do fractions compare karne ke liye pehle unke denominators barabar banate hain.',
+      hindi: 'समतुल्य भिन्न दिखने में अलग होते हैं पर मान बराबर होता है—जैसे 1/2 और 2/4। दो भिन्नों की तुलना करने के लिए पहले उनके हर बराबर बनाते हैं।'
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 1/2 = 2/4 = 3/6 because multiplying top and bottom by the same number keeps the value equal.',
+      hinglish: 'Example: 1/2 = 2/4 = 3/6 kyunki upar aur neeche ek hi number se multiply karne par value barabar rehti hai.',
+      hindi: 'उदाहरण: 1/2 = 2/4 = 3/6 क्योंकि ऊपर और नीचे एक ही संख्या से गुणा करने पर मान समान रहता है।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: Which is bigger, 2/3 or 3/5?',
+        hinglish: 'Practice: 2/3 aur 3/5 mein se kaunsa bada hai?',
+        hindi: 'अभ्यास: 2/3 और 3/5 में से कौन बड़ा है?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 2,
+      expectedDen: 3,
+      hint: localized(lang, {
+        english: 'Use common denominator 15: 2/3 = 10/15 and 3/5 = 9/15.',
+        hinglish: 'Denominator 15 banao: 2/3 = 10/15 aur 3/5 = 9/15.',
+        hindi: 'हर 15 बनाएं: 2/3 = 10/15 और 3/5 = 9/15।'
+      }),
+      visualAfter: buildVisual('compare', { num: 2, den: 3 }, { num: 3, den: 5 }, '2/3 > 3/5')
+    },
+    visual: buildVisual('compare', { num: 1, den: 2 }, { num: 2, den: 4 }, '1/2 = 2/4')
+  };
+}
+
 function outOfScopeResponse(lang) {
   return {
     supported: false,
@@ -817,7 +939,7 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return ambiguousFractionResponse(transcript, lang);
   }
 
-  const wantsMixed = /(mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
+  const wantsMixed = /(\bmix\b|mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
   const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bjood|\bghata|जोड़|घटा)/i.test(lower);
   const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
   const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
@@ -838,6 +960,18 @@ export function buildFractionLesson(transcript, preferredLang = null) {
 
   if (items.length >= 1 && (wantsSimplify || (!wantsBasics && items.length === 1 && items[0].type === 'simple'))) {
     return solveSimplify(items[0], lang);
+  }
+
+  if (wantsMixed) {
+    return solveMixedConcept(lang);
+  }
+
+  if (wantsSimplify) {
+    return solveSimplifyConcept(lang);
+  }
+
+  if (wantsCompare) {
+    return solveEquivalentConcept(lang);
   }
 
   if (wantsBasics) {
