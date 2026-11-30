@@ -65,6 +65,25 @@ Start with 3/4  →  take 1/3 of those 3 shaded parts  →  3/12 = 1/4
 
 The tutor uses fixed math rules; it does not send questions to an LLM. When it cannot safely interpret a question, it asks the student to clarify or choose an example.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Student --> Browser[Browser interface<br/>index.html · styles.css]
+    Browser --> App[src/app.js<br/>lesson flow and screen updates]
+    App --> Speech[src/speechAdapter.js]
+    Speech --> WebSpeech[Browser Web Speech APIs<br/>speech recognition and playback]
+    WebSpeech --> App
+    App --> Tutor[src/fractionTutor.js<br/>fraction rules and practice checks]
+    Tutor --> App
+    App --> Motion[src/reactBits.js<br/>stepper and interface motion]
+    App --> Browser
+    Node[Local Node server] --> Server[server.js]
+    Server --> Assets[src/publicFiles.js<br/>public asset allowlist]
+    Assets --> Browser
+    Pages[GitHub Pages] --> Browser
+```
+
 ## Topics
 
 - Fraction basics and numerator/denominator concepts
