@@ -13,7 +13,9 @@ import {
   animateContentEnter,
   attachMagnet,
   attachSpotlightCards,
+  choreographChildren,
   setStepperPhase,
+  syncSegmentedGlider,
   triggerClickSpark
 } from './reactBits.js';
 
@@ -96,6 +98,8 @@ function setPhase(nextPhase) {
     ? els.askCard
     : (nextPhase === 'confirm' ? els.confirmCard : els.lessonCard);
   animateContentEnter(activeCard);
+  choreographChildren(activeCard);
+  activeCard.querySelectorAll('.lang-toggle').forEach(syncSegmentedGlider);
 }
 
 function stopListening() {
@@ -266,6 +270,8 @@ function syncLessonLangPills(langMix) {
   els.lessonLangPills.forEach((pill) => {
     pill.classList.toggle('active', pill.dataset.explainLang === langMix);
   });
+  const toggleGroup = els.lessonLangPills[0]?.closest('.lang-toggle');
+  if (toggleGroup) syncSegmentedGlider(toggleGroup);
 }
 
 function renderLesson(questionText, preferredLang = null) {
@@ -460,13 +466,17 @@ els.langPills.forEach((pill) => {
     els.langPills.forEach((p) => p.classList.remove('active'));
     pill.classList.add('active');
     state.recognitionLang = pill.dataset.lang || 'en-IN';
+    syncSegmentedGlider(pill.closest('.lang-toggle'));
   });
 });
 
 els.toggleTypeBtn.addEventListener('click', () => {
   const isHidden = els.typeQuestionForm.classList.toggle('hidden');
   els.toggleTypeBtn.setAttribute('aria-expanded', String(!isHidden));
-  if (!isHidden) els.questionInput.focus();
+  if (!isHidden) {
+    animateContentEnter(els.typeQuestionForm);
+    els.questionInput.focus();
+  }
 });
 
 els.typeQuestionForm.addEventListener('submit', (e) => {
@@ -549,3 +559,8 @@ initCapabilities();
 attachSpotlightCards('.spotlight-card');
 attachMagnet([els.askVoiceBtn, els.confirmTranscriptBtn]);
 attachMagnet(els.sampleChips, { strength: 0.08, maxOffset: 3 });
+choreographChildren(els.askCard);
+document.querySelectorAll('.lang-toggle').forEach(syncSegmentedGlider);
+window.addEventListener('resize', () => {
+  document.querySelectorAll('.lang-toggle').forEach(syncSegmentedGlider);
+});

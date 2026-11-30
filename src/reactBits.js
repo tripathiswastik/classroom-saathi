@@ -110,12 +110,16 @@ export function animateContentEnter(element, className = 'rb-fade-enter') {
 }
 
 /**
- * React Bits: Stepper indicator updater
- * Updates the 3-stage flow (1 Ask -> 2 Check -> 3 Learn & Practice).
+ * React Bits & MotionSites: Stepper indicator updater
+ * Updates the 3-stage flow (1 Ask -> 2 Check -> 3 Learn & Practice) and connector progress.
  */
 export function setStepperPhase(stepperRoot, activeStep) {
   if (!stepperRoot) return;
   const steps = stepperRoot.querySelectorAll('[data-step]');
+  const totalSegments = Math.max(1, steps.length - 1);
+  const progress = Math.max(0, Math.min(1, (activeStep - 1) / totalSegments));
+  stepperRoot.style.setProperty('--step-progress', String(progress));
+
   steps.forEach((stepEl) => {
     const stepNum = Number.parseInt(stepEl.dataset.step || '0', 10);
     stepEl.classList.toggle('is-active', stepNum === activeStep);
@@ -126,4 +130,40 @@ export function setStepperPhase(stepperRoot, activeStep) {
       stepEl.removeAttribute('aria-current');
     }
   });
+}
+
+/**
+ * MotionSites: Sliding segmented control glider
+ * Measures active button geometry and animates the pill indicator smoothly.
+ */
+export function syncSegmentedGlider(groupEl) {
+  if (!groupEl) return;
+  const glider = groupEl.querySelector('.ms-glider');
+  const active = groupEl.querySelector('.active');
+  if (!glider || !active) return;
+
+  if (active.offsetWidth === 0) {
+    glider.style.opacity = '0';
+    return;
+  }
+
+  glider.style.opacity = '1';
+  glider.style.width = `${active.offsetWidth}px`;
+  glider.style.transform = `translate3d(${active.offsetLeft - 4}px, 0, 0)`;
+}
+
+/**
+ * MotionSites: Staggered section choreography
+ * Assigns incremental --stagger-i indices and replays entrance timing cleanly.
+ */
+export function choreographChildren(container, selector = '.ms-stagger') {
+  if (!container || prefersReducedMotion()) return;
+  const items = Array.from(container.querySelectorAll(selector))
+    .filter((el) => !el.classList.contains('hidden'));
+  items.forEach((el, idx) => {
+    el.style.setProperty('--stagger-i', String(idx));
+    el.classList.remove('ms-stagger-enter');
+  });
+  void container.offsetWidth;
+  items.forEach((el) => el.classList.add('ms-stagger-enter'));
 }

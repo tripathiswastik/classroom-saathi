@@ -10,7 +10,11 @@
   <main class="shell">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-mark" aria-hidden="true">
+          <span class="brand-mark-bar"></span>
+          <span class="brand-mark-bar is-filled"></span>
+          <span class="brand-mark-bar is-filled"></span>
+        </span>
         <div>
           <h1 class="brand-title">Classroom Saathi</h1>
           <p class="brand-sub">Classes 6–8 Fractions · Hindi, English, Hinglish</p>
@@ -41,19 +45,20 @@
 
     <!-- Step 1: Ask a question -->
     <section id="askCard" class="card spotlight-card">
-      <div class="card-head">
+      <div class="card-head ms-stagger">
         <h2>Ask one fraction question</h2>
         <div class="lang-toggle" role="group" aria-label="Speech recognition language">
+          <span class="ms-glider" aria-hidden="true"></span>
           <button type="button" class="lang-pill active" data-lang="en-IN">Hinglish / English</button>
           <button type="button" class="lang-pill" data-lang="hi-IN">हिंदी</button>
         </div>
       </div>
 
-      <p class="hint-text">
+      <p class="hint-text ms-stagger">
         Tap the button and ask naturally. For example: <span class="sample-quote">“Yeh fraction 6/8 simplify kaise karun?”</span>
       </p>
 
-      <div class="voice-stage">
+      <div class="voice-stage ms-stagger">
         <button type="button" id="askVoiceBtn" class="btn-primary btn-hero rb-star-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -66,7 +71,7 @@
         <p id="voiceStatus" class="status-line" role="status" aria-live="polite"></p>
       </div>
 
-      <div class="sample-row" aria-label="Example questions">
+      <div class="sample-row ms-stagger" aria-label="Example questions">
         <span class="meta-label">Try an example</span>
         <div class="chip-list">
           <button type="button" class="sample-chip" data-question="Yeh fraction 6/8 simplify kaise karun?">Yeh fraction 6/8 simplify kaise karun?</button>
@@ -76,7 +81,7 @@
         </div>
       </div>
 
-      <div class="fallback-block">
+      <div class="fallback-block ms-stagger">
         <button type="button" id="toggleTypeBtn" class="btn-link" aria-expanded="false">Or type your question instead</button>
         <form id="typeQuestionForm" class="type-form hidden">
           <label for="questionInput" class="sr-only">Type your fraction question</label>
@@ -105,12 +110,12 @@
 
     <!-- Step 3: Spoken + captioned lesson + visual bar + practice -->
     <section id="lessonCard" class="card spotlight-card hidden" aria-live="polite">
-      <div class="asked-strip">
+      <div class="asked-strip ms-stagger">
         <span class="meta-label">Your question</span>
         <p id="confirmedQuestionText" class="asked-text"></p>
       </div>
 
-      <div class="lesson-header">
+      <div class="lesson-header ms-stagger">
         <h2 id="lessonTitle"></h2>
         <div class="audio-controls">
           <button type="button" id="replayAudioBtn" class="btn-secondary btn-compact">Replay audio</button>
@@ -118,9 +123,10 @@
         </div>
       </div>
 
-      <div class="lesson-lang-bar">
+      <div class="lesson-lang-bar ms-stagger">
         <span class="meta-label">Explain in</span>
         <div class="lang-toggle" role="group" aria-label="Explanation language">
+          <span class="ms-glider" aria-hidden="true"></span>
           <button type="button" class="lesson-lang-pill" data-explain-lang="english">English</button>
           <button type="button" class="lesson-lang-pill" data-explain-lang="hinglish">Hinglish</button>
           <button type="button" class="lesson-lang-pill" data-explain-lang="hindi">हिंदी</button>
@@ -129,20 +135,20 @@
 
       <p id="audioNotice" class="meta-note hidden"></p>
 
-      <div class="captions-box">
+      <div class="captions-box ms-stagger">
         <p id="lessonExplanation" class="body-copy"></p>
         <p id="lessonExample" class="example-copy"></p>
       </div>
 
-      <div id="fractionVisual" class="visual-stage" aria-label="Fraction bar diagram"></div>
+      <div id="fractionVisual" class="visual-stage ms-stagger" aria-label="Fraction bar diagram"></div>
 
-      <div id="suggestionsBlock" class="sample-row hidden">
+      <div id="suggestionsBlock" class="sample-row ms-stagger hidden">
         <span class="meta-label">Supported fraction questions</span>
         <div id="suggestionChips" class="chip-list"></div>
       </div>
 
       <!-- Step 4: Practice question -->
-      <div id="practiceBlock" class="practice-panel hidden">
+      <div id="practiceBlock" class="practice-panel ms-stagger hidden">
         <span class="meta-label">One practice question</span>
         <p id="practicePrompt" class="practice-prompt"></p>
 
