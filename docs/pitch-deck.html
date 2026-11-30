@@ -66,6 +66,36 @@
       border-bottom: 0;
     }
 
+    @media screen {
+      body {
+        padding: 20px 12px;
+        background-color: #efebe2;
+      }
+
+      .slide {
+        margin: 0 auto 24px;
+        border-radius: 12px;
+        border: 1px solid rgba(18, 43, 37, 0.12);
+        box-shadow: 0 12px 32px rgba(18, 43, 37, 0.08);
+      }
+
+      @media (max-width: 1360px) {
+        .slide { zoom: 0.9; }
+      }
+      @media (max-width: 1200px) {
+        .slide { zoom: 0.78; }
+      }
+      @media (max-width: 1024px) {
+        .slide { zoom: 0.66; }
+      }
+      @media (max-width: 860px) {
+        .slide { zoom: 0.52; }
+      }
+      @media (max-width: 680px) {
+        .slide { zoom: 0.36; }
+      }
+    }
+
     /* Header Bar */
     .slide-top {
       display: flex;

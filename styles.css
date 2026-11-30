@@ -742,6 +742,142 @@ input[type="text"] {
   }
 }
 
+/* Tablet & desktop scaling so the app fills wider viewports cleanly */
+@media (min-width: 768px) {
+  .shell {
+    max-width: min(92vw, 760px);
+    padding: 28px 24px 40px;
+    gap: 18px;
+  }
+
+  .topbar {
+    padding: 16px 22px;
+    border-radius: 14px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    padding: 6px;
+  }
+
+  .brand-title {
+    font-size: 21px;
+  }
+
+  .brand-sub {
+    font-size: 14px;
+  }
+
+  .rb-stepper {
+    padding: 14px 22px;
+    border-radius: 14px;
+  }
+
+  .rb-step {
+    font-size: 14px;
+  }
+
+  .rb-step-dot {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+
+  .card {
+    padding: 30px 32px;
+    gap: 18px;
+    border-radius: 20px;
+  }
+
+  .card-head h2,
+  .lesson-header h2 {
+    font-size: 22px;
+  }
+
+  .hint-text,
+  .body-copy,
+  .practice-prompt {
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  .example-copy {
+    font-size: 15.5px;
+    padding: 14px 16px;
+  }
+
+  .btn-hero {
+    min-height: 62px;
+    font-size: 18px;
+  }
+
+  .lang-pill,
+  .lesson-lang-pill {
+    font-size: 14px;
+    padding: 7px 14px;
+  }
+
+  .sample-chip {
+    font-size: 14px;
+    padding: 8px 14px;
+  }
+
+  .visual-stage {
+    padding: 18px 20px;
+    gap: 14px;
+  }
+
+  .visual-caption {
+    font-size: 14px;
+  }
+
+  .fraction-bar {
+    height: 34px;
+    gap: 4px;
+  }
+
+  .meta-label,
+  .meta-note,
+  .privacy-note {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 1080px) {
+  .shell {
+    max-width: min(88vw, 940px);
+    padding: 36px 28px 48px;
+    gap: 20px;
+  }
+
+  .card {
+    padding: 34px 38px;
+    gap: 20px;
+  }
+
+  .card-head h2,
+  .lesson-header h2 {
+    font-size: 24px;
+  }
+
+  .btn-hero {
+    min-height: 66px;
+    font-size: 19px;
+  }
+
+  .fraction-bar {
+    height: 38px;
+  }
+
+  .captions-box:has(.example-copy:not(.hidden)) {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+}
+
 /* Voice listening equalizer */
 .voice-eq {
   display: none;
