@@ -11,12 +11,9 @@ import {
 } from './speechAdapter.js';
 import {
   animateContentEnter,
-  attachMagnet,
-  attachSpotlightCards,
   choreographChildren,
   setStepperPhase,
-  syncSegmentedGlider,
-  triggerClickSpark
+  syncSegmentedGlider
 } from './reactBits.js';
 
 const caps = getSpeechCapabilities();
@@ -334,7 +331,7 @@ function renderLesson(questionText, preferredLang = null, { focusLesson = true }
 
   els.confirmedQuestionText.textContent = clean;
   els.lessonTitle.textContent = lesson.title;
-  animateContentEnter(els.lessonTitle, 'rb-blur-enter');
+  animateContentEnter(els.lessonTitle);
   els.lessonExplanation.textContent = lesson.explanation;
 
   if (lesson.workedExample) {
@@ -357,7 +354,6 @@ function renderLesson(questionText, preferredLang = null, { focusLesson = true }
       btn.addEventListener('click', () => renderLesson(item));
       els.suggestionChips.appendChild(btn);
     }
-    attachMagnet(els.suggestionChips.querySelectorAll('.sample-chip'), { strength: 0.08, maxOffset: 3 });
   } else {
     els.suggestionsBlock.classList.add('hidden');
   }
@@ -418,9 +414,6 @@ function checkPracticeAnswer(rawAnswer) {
 
   if (result.correct && state.currentLesson.practice.visualAfter) {
     renderVisual(state.currentLesson.practice.visualAfter);
-  }
-  if (result.correct) {
-    triggerClickSpark(els.feedbackBox);
   }
 
   speakLessonAudio(result.feedback, state.currentLesson.language);
@@ -581,7 +574,6 @@ els.confirmTranscriptBtn.addEventListener('click', () => {
     els.confirmAlert.classList.remove('hidden');
     return;
   }
-  triggerClickSpark(els.confirmTranscriptBtn, { sparkCount: 6, sparkRadius: 20 });
   renderLesson(edited);
 });
 
@@ -632,9 +624,6 @@ els.askDifferentBtn.addEventListener('click', () => resetSession({ clearScore: f
 els.exitBtn.addEventListener('click', () => resetSession({ clearScore: true }));
 
 initCapabilities();
-attachSpotlightCards('.spotlight-card');
-attachMagnet([els.askVoiceBtn, els.confirmTranscriptBtn]);
-attachMagnet(els.sampleChips, { strength: 0.08, maxOffset: 3 });
 choreographChildren(els.askCard);
 document.querySelectorAll('.lang-toggle').forEach(syncSegmentedGlider);
 window.addEventListener('resize', () => {
