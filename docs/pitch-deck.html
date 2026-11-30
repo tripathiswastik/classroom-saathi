@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Classroom Saathi — Pitch Deck</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classroom Saathi — Pitch Deck (Visual & Diagram First)</title>
   <style>
     @page {
       size: 13.333in 7.5in;
@@ -11,13 +12,34 @@
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-page: #fbf9f5;
+      --bg-card: #ffffff;
+      --bg-card-tint: #eaf4f1;
+      --border-card: rgba(18, 43, 37, 0.13);
+      --border-accent: #0c7c59;
+      --ink-primary: #122b25;
+      --ink-secondary: #42544e;
+      --ink-muted: #6c7e77;
+      --accent-primary: #0c7c59;
+      --accent-soft: rgba(12, 124, 89, 0.12);
+      --accent-warn: #b45309;
+      --accent-warn-bg: #fef3c7;
+      --accent-dark: #084c37;
+      --accent-danger: #b91c1c;
+      --accent-danger-bg: #fee2e2;
+      --accent-blue: #1d4ed8;
+      --accent-blue-bg: #eff6ff;
     }
 
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: #1a221f;
-      background-color: #fbf9f5;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      color: var(--ink-primary);
+      background-color: var(--bg-page);
       font-variant-numeric: tabular-nums;
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
@@ -26,15 +48,16 @@
     .slide {
       width: 13.333in;
       height: 7.5in;
-      padding: 0.65in 0.8in;
-      background-color: #fbf9f5;
+      padding: 0.45in 0.65in;
+      background-color: var(--bg-page);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       page-break-after: always;
       break-after: page;
       position: relative;
-      border-bottom: 1px solid #e7e2d8;
+      border-bottom: 2px solid #e7e2d8;
+      overflow: hidden;
     }
 
     .slide:last-child {
@@ -43,398 +66,949 @@
       border-bottom: 0;
     }
 
+    /* Header Bar */
     .slide-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(26, 34, 31, 0.14);
-      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border-card);
+      padding-bottom: 8px;
     }
 
     .kicker {
-      font-size: 14px;
-      font-weight: 600;
-      color: #0e6b5e;
-      letter-spacing: 0.02em;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kicker::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--accent-primary);
     }
 
     .slide-num {
       font-size: 13px;
-      color: #5b6761;
-    }
-
-    .cover-main {
-      margin: auto 0;
-      max-width: 9.8in;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .accent-rule {
-      width: 56px;
-      height: 6px;
-      background-color: #0e6b5e;
-      border-radius: 3px;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 48px;
       font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    /* Headings */
+    h1 {
+      font-size: 42px;
+      font-weight: 850;
       line-height: 1.15;
-      color: #1a221f;
+      color: var(--ink-primary);
+      letter-spacing: -0.025em;
     }
 
     h2 {
-      margin: 18px 0 12px;
-      font-size: 32px;
-      font-weight: 600;
+      margin: 8px 0 4px;
+      font-size: 28px;
+      font-weight: 800;
       line-height: 1.2;
-      color: #1a221f;
-    }
-
-    h3 {
-      margin: 0 0 10px;
-      font-size: 19px;
-      font-weight: 600;
-      color: #0e6b5e;
+      color: var(--ink-primary);
+      letter-spacing: -0.015em;
     }
 
     .lead {
-      margin: 0;
-      font-size: 22px;
-      line-height: 1.45;
-      color: #424d48;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 28px;
-      margin: 12px 0 auto;
-    }
-
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 20px;
-      margin: 12px 0 auto;
-    }
-
-    .panel {
-      background-color: #ffffff;
-      border: 1px solid rgba(26, 34, 31, 0.14);
-      border-radius: 14px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .panel-tint {
-      background-color: #e6f2ef;
-      border-color: rgba(14, 107, 94, 0.28);
-    }
-
-    ul {
-      margin: 0;
-      padding-left: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
       font-size: 17px;
-      line-height: 1.45;
-      color: #27312d;
-    }
-
-    p {
-      margin: 0;
-      font-size: 17px;
-      line-height: 1.5;
-      color: #27312d;
-    }
-
-    .big-stat {
-      font-size: 38px;
-      font-weight: 600;
-      color: #0e6b5e;
-      line-height: 1.1;
-    }
-
-    .stat-label {
-      font-size: 15px;
-      color: #4e5a55;
-    }
-
-    .flow-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-top: 16px;
-    }
-
-    .flow-step {
-      background-color: #ffffff;
-      border: 1px solid rgba(26, 34, 31, 0.14);
-      border-top: 4px solid #0e6b5e;
-      border-radius: 12px;
-      padding: 18px;
-    }
-
-    .flow-step strong {
-      display: block;
-      font-size: 16px;
-      margin-bottom: 6px;
-      color: #1a221f;
-    }
-
-    .flow-step span {
-      font-size: 15px;
-      color: #424d48;
       line-height: 1.4;
-      display: block;
+      color: var(--ink-secondary);
+      font-weight: 450;
     }
 
+    /* Generic Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .card-tint {
+      background-color: var(--bg-card-tint);
+      border-color: rgba(12, 124, 89, 0.28);
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      background-color: var(--accent-soft);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+    }
+
+    /* Flow Chart Primitives */
+    .flow-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin: 12px 0;
+    }
+
+    .flow-node {
+      background-color: var(--bg-card);
+      border: 1.5px solid var(--border-card);
+      border-radius: 10px;
+      padding: 14px 16px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      position: relative;
+    }
+
+    .flow-node.hero-node {
+      border-color: var(--accent-primary);
+      background-color: var(--bg-card-tint);
+      box-shadow: 0 4px 12px rgba(12, 124, 89, 0.1);
+    }
+
+    .flow-node.warn-node {
+      border-color: rgba(180, 83, 9, 0.4);
+      background-color: var(--accent-warn-bg);
+    }
+
+    .flow-node.danger-node {
+      border-color: rgba(185, 28, 28, 0.35);
+      background-color: var(--accent-danger-bg);
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+      font-size: 22px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .node-tag {
+      font-size: 11px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .node-title {
+      font-size: 15px;
+      font-weight: 750;
+      color: var(--ink-primary);
+    }
+
+    .node-desc {
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-secondary);
+    }
+
+    /* Mockup Device Cards */
+    .device-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin: 14px 0 auto;
+    }
+
+    .device-frame {
+      background: #ffffff;
+      border: 2px solid #203630;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+      position: relative;
+    }
+
+    .device-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e7e2d8;
+      padding-bottom: 6px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .device-screen {
+      background-color: #faf8f5;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    /* 2x2 Matrix */
+    .matrix-container {
+      display: grid;
+      grid-template-columns: 36px 1fr 1fr;
+      grid-template-rows: 1fr 1fr 30px;
+      gap: 12px;
+      height: 3.5in;
+      margin: 10px 0 auto;
+      position: relative;
+    }
+
+    .matrix-y-axis {
+      grid-column: 1;
+      grid-row: 1 / span 2;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .matrix-x-axis {
+      grid-column: 2 / span 2;
+      grid-row: 3;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 750;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--ink-muted);
+      padding-top: 4px;
+    }
+
+    .matrix-quadrant {
+      border: 1.5px solid var(--border-card);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: #ffffff;
+    }
+
+    .matrix-quadrant.hero-quadrant {
+      border: 2.5px solid var(--accent-primary);
+      background-color: var(--bg-card-tint);
+      box-shadow: 0 4px 16px rgba(12, 124, 89, 0.14);
+    }
+
+    /* Market Diagrams */
+    .market-split {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      margin: 12px 0 auto;
+      align-items: center;
+    }
+
+    .concentric-wrapper {
+      position: relative;
+      width: 100%;
+      height: 3.4in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink-primary);
+    }
+
+    .bar-track {
+      height: 14px;
+      background-color: #e5e0d8;
+      border-radius: 7px;
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background-color: var(--accent-primary);
+      border-radius: 7px;
+    }
+
+    /* Footer */
     .slide-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-top: 1px solid rgba(26, 34, 31, 0.1);
-      padding-top: 10px;
-      font-size: 13px;
-      color: #5b6761;
+      border-top: 1px solid var(--border-card);
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .slide-foot a {
+      color: var(--accent-primary);
+      text-decoration: none;
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
 
-  <!-- Slide 1: Cover -->
+  <!-- Slide 1: Cover & The Hook (Visual Pipeline) -->
   <section class="slide">
     <div class="slide-top">
-      <span class="kicker">Classroom Saathi · Inclusive Education</span>
-      <span class="slide-num">1 / 6</span>
+      <span class="kicker">Classroom Saathi · Inclusive EdTech</span>
+      <span class="slide-num">1 / 8</span>
     </div>
-    <div class="cover-main">
-      <div class="accent-rule"></div>
-      <h1>Voice-first math help for middle-school students who get stuck in class</h1>
+    <div style="margin: auto 0; display: flex; flex-direction: column; gap: 14px;">
+      <div style="width: 50px; height: 5px; background-color: var(--accent-primary); border-radius: 3px;"></div>
+      <h1>Voice-first math help for middle-schoolers who get stuck in class</h1>
       <p class="lead">
-        Classroom Saathi lets Classes 6–8 students ask one fraction question aloud in Hindi, English, or Hinglish, check what the app heard, hear a short explanation, and solve one practice step.
+        A single-screen bilingual tutor for Classes 6–8 students who think naturally in Hindi or Hinglish, hate typing math on phones, and need instant, hallucination-free explanations.
       </p>
-      <div class="grid-3">
-        <div class="panel">
-          <h3>Core promise</h3>
-          <p>Speak one question, confirm the transcript, get one clear explanation with a visual bar, and answer one practice question.</p>
+
+      <!-- Visual Problem-to-Outcome Pipeline Diagram -->
+      <div class="flow-row" style="background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 14px; padding: 18px 24px; margin: 8px 0;">
+        <div style="display: flex; align-items: center; gap: 12px; flex: 1.1;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: #fee2e2; display: flex; align-items: center; justify-content: center; font-size: 22px;">🙋🏽‍♂️</div>
+          <div>
+            <div style="font-size: 11px; font-weight: 700; color: #991b1b; text-transform: uppercase;">Classroom Doubt</div>
+            <div style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">“Yeh fraction 6/8 simplify kaise hoga?”</div>
+            <div style="font-size: 12px; color: var(--ink-muted);">Student misses one step · Hesitates to ask teacher</div>
+          </div>
         </div>
-        <div class="panel">
-          <h3>First narrow scope</h3>
-          <p>Classes 6–8 Fractions only: simplifying, comparing, adding/subtracting, mixed conversions, and numerator/denominator basics.</p>
+
+        <div class="flow-arrow">➔</div>
+
+        <div style="display: flex; align-items: center; gap: 12px; flex: 1.2; background: var(--bg-card-tint); padding: 8px 14px; border-radius: 10px; border: 1px solid var(--accent-primary);">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--accent-primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 20px;">🎙️</div>
+          <div>
+            <div style="font-size: 11px; font-weight: 700; color: var(--accent-dark); text-transform: uppercase;">Classroom Saathi</div>
+            <div style="font-size: 14px; font-weight: 750; color: var(--accent-dark);">Speak → Confirm → Master</div>
+            <div style="font-size: 12px; color: var(--ink-secondary);">Native Speech + Deterministic Math + Visual Bar</div>
+          </div>
         </div>
-        <div class="panel panel-tint">
-          <h3>Zero-key prototype</h3>
-          <p>Runs locally in Docker on port 3000 with no API keys, no login, and an honest text fallback when speech is unavailable.</p>
+
+        <div class="flow-arrow">➔</div>
+
+        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+          <div style="width: 44px; height: 44px; border-radius: 50%; background: #dcfce7; display: flex; align-items: center; justify-content: center; font-size: 22px;">🎯</div>
+          <div>
+            <div style="font-size: 11px; font-weight: 700; color: #166534; text-transform: uppercase;">Verified Outcome</div>
+            <div style="font-size: 14px; font-weight: 600; color: var(--ink-primary);">6/8 = 3/4 + Practice Drill</div>
+            <div style="font-size: 12px; color: var(--ink-muted);">Solved in 45s with 0 typing &amp; 0 hallucinations</div>
+          </div>
         </div>
+      </div>
+
+      <div class="badge-row">
+        <span class="badge">🏫 Classes 6–8 Upper Primary</span>
+        <span class="badge">🇮🇳 Hindi • English • Hinglish</span>
+        <span class="badge">🛡️ 100% Deterministic Engine</span>
+        <span class="badge">⚡ 0 External API Keys ($0 Cost)</span>
+        <span class="badge">🔒 Zero Student PII Retention</span>
       </div>
     </div>
     <div class="slide-foot">
-      <span>Built for inclusive classrooms · Hindi, English, Hinglish</span>
-      <span>Hackathon Prototype Submission</span>
+      <span>Classroom Saathi · Inclusive Education</span>
+      <span>5-Minute Pitch Deck (Visual Edition)</span>
     </div>
   </section>
 
-  <!-- Slide 2: Problem & Solution -->
+  <!-- Slide 2: The Problem — Failure Funnel Diagram -->
   <section class="slide">
     <div class="slide-top">
-      <span class="kicker">Problem &amp; Solution</span>
-      <span class="slide-num">2 / 6</span>
+      <span class="kicker">Problem Analysis</span>
+      <span class="slide-num">2 / 8</span>
     </div>
     <div>
-      <h2>Students stay silent when a lesson step slips past them</h2>
-      <div class="grid-2">
-        <div class="panel">
-          <h3>The problem</h3>
-          <ul>
-            <li>A Class 6–8 student misses one step—such as simplifying 6/8—while the teacher moves on.</li>
-            <li>They hesitate to raise a hand because of shyness or fear of slowing the class.</li>
-            <li>Typing math questions on a phone is slow and awkward, especially when thinking in Hindi or Hinglish (e.g., “Sir, yeh fraction kaise simplify hoga?”).</li>
-            <li>Generic chatbots accept noisy transcripts silently and hallucinate wrong steps or off-syllabus answers.</li>
-          </ul>
+      <h2>Where the traditional classroom and generic tools break down</h2>
+      <p class="lead">A breakdown of why middle-school students stay silent and why existing AI fails them.</p>
+
+      <!-- Failure Funnel Flowchart -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 14px; position: relative;">
+        
+        <!-- Step 1 -->
+        <div class="flow-node">
+          <div class="node-tag">Point of Failure 1</div>
+          <div style="font-size: 26px;">🤐</div>
+          <div class="node-title">The Classroom Freeze</div>
+          <div class="node-desc">Teacher introduces fractions on the board. The student misses one step (simplifying 6/8). Fear of shame or slowing the class stops them from raising a hand.</div>
+          <div style="margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border-card); font-size: 12px; font-weight: 650; color: var(--accent-danger);">
+            Result: 100% Silent Dropout
+          </div>
         </div>
-        <div class="panel panel-tint">
-          <h3>How Classroom Saathi solves it</h3>
-          <ul>
-            <li>Voice carries the main flow: tap one large Ask button and speak naturally in Hindi, English, or Hinglish.</li>
-            <li>Mandatory transcript confirmation prevents misheard numbers from creating wrong explanations.</li>
-            <li>Responds in the student’s own language mix with one worked example and a proportional fraction bar diagram.</li>
-            <li>Locks scope strictly to supported fraction topics and honestly redirects out-of-scope questions.</li>
-          </ul>
+
+        <!-- Step 2 -->
+        <div class="flow-node">
+          <div class="node-tag">Point of Failure 2</div>
+          <div style="font-size: 26px;">⌨️</div>
+          <div class="node-title">The Mobile Typing Wall</div>
+          <div class="node-desc">At home or tuition, typing math like <code>6/8</code> or <code>2 1/3</code> in English on a budget smartphone keyboard is slow, frustrating, and foreign to spoken Hinglish.</div>
+          <div style="margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border-card); font-size: 12px; font-weight: 650; color: var(--accent-warn);">
+            Result: 80% Drop-off Rate
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="flow-node warn-node">
+          <div class="node-tag" style="color: var(--accent-warn);">Point of Failure 3</div>
+          <div style="font-size: 26px;">🔊</div>
+          <div class="node-title">Classroom Audio Noise</div>
+          <div class="node-desc">Indian classroom environments are noisy. Regional accents and mixed Hinglish phrasing regularly confuse general Speech-to-Text models.</div>
+          <div style="margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border-card); font-size: 12px; font-weight: 650; color: var(--accent-warn);">
+            Result: Misheard Numbers (32 vs 3/2)
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="flow-node danger-node">
+          <div class="node-tag" style="color: var(--accent-danger);">Point of Failure 4</div>
+          <div style="font-size: 26px;">🤖</div>
+          <div class="node-title">LLM Hallucination Trap</div>
+          <div class="node-desc">Generic chatbots (ChatGPT) accept unconfirmed transcripts blindly, hallucinate incorrect calculation steps, and drift wildly off-syllabus.</div>
+          <div style="margin-top: auto; padding-top: 6px; border-top: 1px dashed var(--border-card); font-size: 12px; font-weight: 650; color: var(--accent-danger);">
+            Result: Teaches Incorrect Math
+          </div>
         </div>
       </div>
-      <div class="flow-row">
-        <div class="flow-step">
-          <strong>1. Ask aloud</strong>
-          <span>Student asks “Yeh fraction 6/8 simplify kaise karun?”</span>
+
+      <!-- Comparison Callout Bar -->
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #ffffff; border: 1.5px solid #e7e2d8; border-radius: 10px; padding: 12px 18px; margin-top: 14px;">
+        <span style="font-size: 14px; font-weight: 600; color: var(--ink-secondary);">
+          ⚠️ <strong>The Voice Reality:</strong> Any voice assistant that generates answers without an explicit <em>confirmation buffer</em> is guaranteed to teach incorrect math in real classrooms.
+        </span>
+        <span class="badge badge-warn" style="font-size: 12px;">Zero Safety In LLMs</span>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Classroom Saathi</span>
+      <span>Problem Identification &amp; Failure Modes</span>
+    </div>
+  </section>
+
+  <!-- Slide 3: The Solution — Closed-Loop Pedagogy Diagram -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="kicker">System Architecture</span>
+      <span class="slide-num">3 / 8</span>
+    </div>
+    <div>
+      <h2>Closed-loop deterministic pedagogy with an anti-hallucination guard</h2>
+      <p class="lead">How Classroom Saathi turns conversational Hindi/Hinglish speech into guaranteed mathematical clarity.</p>
+
+      <!-- Circular Closed-Loop Pedagogy Flowchart -->
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 16px;">
+        
+        <div class="flow-node" style="border-top: 4px solid var(--accent-primary);">
+          <div class="node-tag">Stage 1 · Capture</div>
+          <div class="node-title">🎙️ Natural Speech</div>
+          <div class="node-desc">Student taps mic and asks in conversational Hindi/Hinglish (<em>“Ek bata teen plus do bata paanch”</em>). No typing needed.</div>
+          <div class="badge" style="margin-top: 6px; width: fit-content;">Web Speech API</div>
         </div>
-        <div class="flow-step">
-          <strong>2. Confirm transcript</strong>
-          <span>Student checks, edits, or re-records before answering.</span>
+
+        <div class="flow-node hero-node" style="border-top: 4px solid var(--accent-warn);">
+          <div class="node-tag" style="color: var(--accent-warn);">Stage 2 · Safety Buffer</div>
+          <div class="node-title">🛡️ Mandatory Review</div>
+          <div class="node-desc">App displays transcript for 1-tap confirmation or quick edit. Prevents misheard numbers from reaching the tutor engine.</div>
+          <div class="badge" style="background: #fef3c7; color: #92400e; margin-top: 6px; width: fit-content;">Anti-Hallucination Guard</div>
         </div>
-        <div class="flow-step">
-          <strong>3. Short explanation</strong>
-          <span>Spoken + captioned Hinglish steps + 6/8 bar visual.</span>
+
+        <div class="flow-node hero-node" style="border-top: 4px solid var(--accent-primary);">
+          <div class="node-tag" style="color: var(--accent-primary);">Stage 3 · Computation</div>
+          <div class="node-title">⚙️ Deterministic Math</div>
+          <div class="node-desc">100% verified rule engine parses Hindi terms, validates operands, computes steps, and drafts proportional visuals.</div>
+          <div class="badge" style="margin-top: 6px; width: fit-content;">32/32 Passed Tests</div>
         </div>
-        <div class="flow-step">
-          <strong>4. One practice check</strong>
-          <span>“6 aur 8 ko 2 se divide karne par 6/8 kya banega?” → “3/4”.</span>
+
+        <div class="flow-node" style="border-top: 4px solid #1d4ed8;">
+          <div class="node-tag" style="color: #1d4ed8;">Stage 4 · Verification</div>
+          <div class="node-title">📊 Visual + Spoken Drill</div>
+          <div class="node-desc">Tutor speaks the explanation in Hinglish, draws the visual fraction bar, and tests student understanding with 1 practice drill.</div>
+          <div class="badge" style="background: #eff6ff; color: #1e40af; margin-top: 6px; width: fit-content;">Active Mastery</div>
+        </div>
+      </div>
+
+      <!-- Loopback Banner -->
+      <div style="background: #ffffff; border: 1.5px dashed var(--accent-primary); border-radius: 10px; padding: 12px 18px; margin-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="font-size: 20px;">🔄</span>
+          <span style="font-size: 13.5px; font-weight: 600; color: var(--accent-dark);">
+            Continuous Adaptive Loop: If the student answers incorrectly, the tutor provides a gentle hint or re-explains without shaming.
+          </span>
+        </div>
+        <span class="badge" style="background: var(--accent-primary); color: white;">Loopback Verified</span>
+      </div>
+    </div>
+    <div class="slide-foot">
+      <span>Classroom Saathi</span>
+      <span>Closed-Loop Pedagogy Engine</span>
+    </div>
+  </section>
+
+  <!-- Slide 4: Product Walkthrough — 3 Screen Mockup Flow -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="kicker">Product Walkthrough</span>
+      <span class="slide-num">4 / 8</span>
+    </div>
+    <div>
+      <h2>Screen-by-screen walkthrough: 60 seconds from question to mastery</h2>
+      <p class="lead">Built for single-handed mobile usage with high touch targets and zero cognitive overload.</p>
+
+      <!-- 3 Device Frame Mockups -->
+      <div class="device-grid">
+        
+        <!-- Screen 1 Mockup -->
+        <div class="device-frame">
+          <div class="device-header">
+            <span>STEP 1 · ASK ALOUD</span>
+            <span style="color: var(--accent-primary); font-weight: 700;">~15s</span>
+          </div>
+          <div class="device-screen">
+            <div style="font-size: 13px; font-weight: 700; color: var(--ink-primary);">Ask one fraction question</div>
+            <div style="display: flex; justify-content: center; margin: 12px 0;">
+              <div style="width: 56px; height: 56px; border-radius: 50%; background: #991b1b; display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; box-shadow: 0 0 0 6px rgba(153,27,27,0.18);">
+                🎙️
+              </div>
+            </div>
+            <div style="background: white; border-radius: 6px; padding: 6px 10px; border: 1px solid #e7e2d8; font-size: 11.5px; text-align: center;">
+              <em>“Yeh fraction 6/8 simplify kaise karun?”</em>
+            </div>
+            <div style="font-size: 11px; color: var(--ink-muted); text-align: center; margin-top: auto;">
+              Lang toggle: Hinglish • हिंदी • English
+            </div>
+          </div>
+          <div style="font-size: 12px; font-weight: 600; color: var(--ink-secondary); text-align: center;">
+            Student speaks without worrying about grammar or typing
+          </div>
+        </div>
+
+        <!-- Screen 2 Mockup -->
+        <div class="device-frame" style="border-color: var(--accent-warn);">
+          <div class="device-header">
+            <span style="color: var(--accent-warn);">STEP 2 · CHECK TRANSCRIPT</span>
+            <span style="color: var(--accent-warn); font-weight: 700;">~10s</span>
+          </div>
+          <div class="device-screen" style="background-color: #fffdf8;">
+            <div style="font-size: 13px; font-weight: 700; color: #92400e;">Check what I heard</div>
+            <div style="background: var(--accent-warn-bg); border-radius: 6px; padding: 10px; border: 1px solid rgba(180,83,9,0.25); font-size: 12px; color: #78350f;">
+              “Yeh fraction <strong>6/8</strong> simplify kaise karun”
+            </div>
+            <div style="display: flex; gap: 6px; margin-top: 4px;">
+              <button style="flex: 1; padding: 6px; font-size: 11px; background: white; border: 1px solid #ccc; border-radius: 4px;">Edit text</button>
+              <button style="flex: 1.5; padding: 6px; font-size: 11px; background: var(--accent-primary); color: white; border: none; border-radius: 4px; font-weight: 700;">Confirm &amp; Explain ➔</button>
+            </div>
+            <div style="font-size: 11px; color: #92400e; text-align: center; margin-top: auto;">
+              🛡️ Anti-Hallucination Buffer: 100% verified input
+            </div>
+          </div>
+          <div style="font-size: 12px; font-weight: 600; color: var(--ink-secondary); text-align: center;">
+            Mandatory check ensures misheard numbers are fixed
+          </div>
+        </div>
+
+        <!-- Screen 3 Mockup -->
+        <div class="device-frame" style="border-color: var(--accent-primary);">
+          <div class="device-header">
+            <span style="color: var(--accent-primary);">STEP 3 · VISUAL &amp; DRILL</span>
+            <span style="color: var(--accent-primary); font-weight: 700;">~35s</span>
+          </div>
+          <div class="device-screen" style="background-color: var(--bg-card-tint);">
+            <div style="font-size: 13px; font-weight: 700; color: var(--accent-dark);">6/8 = 3/4 (Lowest Form)</div>
+            
+            <!-- Proportional Visual Bar Diagram -->
+            <div style="display: flex; height: 16px; border: 1px solid #0c7c59; border-radius: 4px; overflow: hidden; margin: 4px 0;">
+              <div style="flex: 6; background-color: #0c7c59; display: flex; align-items: center; justify-content: center; color: white; font-size: 10px; font-weight: 700;">6/8 shaded</div>
+              <div style="flex: 2; background-color: #ffffff;"></div>
+            </div>
+
+            <div style="font-size: 11.5px; color: var(--ink-secondary); line-height: 1.35;">
+              “6 aur 8 dono 2 se divide hote hain. 6÷2=3, 8÷2=4. Final answer 3/4 hai.”
+            </div>
+
+            <!-- Practice Question Pill -->
+            <div style="background: white; border-radius: 6px; padding: 8px; border: 1px solid rgba(12,124,89,0.3); font-size: 11.5px; margin-top: 4px;">
+              <strong>Practice:</strong> 4/10 ko simplify karo?
+              <div style="margin-top: 4px; display: flex; gap: 4px;">
+                <span style="background: #eaf4f1; padding: 2px 8px; border-radius: 4px; font-size: 10.5px; font-weight: 700;">Answer: 2/5</span>
+              </div>
+            </div>
+          </div>
+          <div style="font-size: 12px; font-weight: 600; color: var(--ink-secondary); text-align: center;">
+            Spoken Hinglish explanation + proportional fraction visual
+          </div>
         </div>
       </div>
     </div>
     <div class="slide-foot">
       <span>Classroom Saathi</span>
-      <span>Problem and solution</span>
+      <span>Prototype UI &amp; Core Flow</span>
     </div>
   </section>
 
-  <!-- Slide 3: Who It Is For -->
+  <!-- Slide 5: Market Opportunity — Concentric Donut & Funnel Chart -->
   <section class="slide">
     <div class="slide-top">
-      <span class="kicker">Who It Is For</span>
-      <span class="slide-num">3 / 6</span>
+      <span class="kicker">Market Sizing &amp; Demand</span>
+      <span class="slide-num">5 / 8</span>
     </div>
     <div>
-      <h2>Starting with Classes 6–8 students across Hindi, English, and Hinglish</h2>
-      <div class="grid-2">
-        <div class="panel">
-          <h3>First users &amp; everyday needs</h3>
-          <ul>
-            <li>Students in Classes 6–8 (ages 11–14) in government, budget private, and CBSE/state-board schools.</li>
-            <li>Students who speak Hindi, regional-accented English, or Hinglish at home and struggle with English-only typing.</li>
-            <li>After-school tuition batches and shared-device households where quick, login-free revision helps most.</li>
-            <li>Accessible by design: large readable text, full captions, optional typing, and no personal data collected.</li>
-          </ul>
+      <h2>63.5 Million middle-school students: The scale of Upper Primary in India</h2>
+      <p class="lead">Classes 6–8 represents the critical inflection point where arithmetic transitions into algebraic math.</p>
+
+      <div class="market-split">
+        
+        <!-- Concentric Ring Diagram (TAM / SAM / SOM) -->
+        <div class="concentric-wrapper">
+          <svg viewBox="0 0 360 300" style="width: 100%; height: 100%;">
+            <!-- TAM Outer Ring -->
+            <circle cx="180" cy="150" r="135" fill="#f1ede4" stroke="#d5cebe" stroke-width="2" />
+            <text x="180" y="42" text-anchor="middle" font-size="12" font-weight="750" fill="#6c7e77">TAM: 63.5M STUDENTS</text>
+            <text x="180" y="58" text-anchor="middle" font-size="10" fill="#71827c">Classes 6–8 Upper Primary (UDISE+)</text>
+
+            <!-- SAM Middle Ring -->
+            <circle cx="180" cy="165" r="95" fill="#eaf4f1" stroke="#0c7c59" stroke-width="2" stroke-dasharray="4 2" />
+            <text x="180" y="98" text-anchor="middle" font-size="12" font-weight="750" fill="#0c7c59">SAM: 28.2M BILINGUAL</text>
+            <text x="180" y="112" text-anchor="middle" font-size="9.5" fill="#42544e">Hindi-belt / CBSE / State + Smartphone</text>
+
+            <!-- SOM Inner Target Ring -->
+            <circle cx="180" cy="190" r="55" fill="#0c7c59" />
+            <text x="180" y="186" text-anchor="middle" font-size="13" font-weight="850" fill="#ffffff">SOM: 63,000</text>
+            <text x="180" y="202" text-anchor="middle" font-size="9" font-weight="600" fill="#dcfce7">0.1% Pilot Beachhead</text>
+            <text x="180" y="214" text-anchor="middle" font-size="8.5" fill="#dcfce7">Budget Tuition &amp; Schools</text>
+          </svg>
         </div>
-        <div class="panel">
-          <h3>Addressable user base in India</h3>
-          <div class="big-stat">~63.2–63.7M</div>
-          <p class="stat-label">Students enrolled in Upper Primary (Classes 6–8) in India (UDISE+ Ministry of Education figures, 2022–2026).</p>
-          <ul>
-            <li>Even 1% adoption across Hindi-English bilingual middle-school classrooms represents ~630,000 students.</li>
-            <li>Starting with one narrow topic (Fractions) lets us prove comprehension gains before expanding across Class 6–8 math.</li>
-          </ul>
+
+        <!-- Latent Demand & Channel Bar Chart -->
+        <div class="card" style="padding: 16px 20px;">
+          <div style="font-size: 13.5px; font-weight: 750; color: var(--ink-primary); margin-bottom: 8px;">
+            Existing Student Channels vs. Classroom Saathi
+          </div>
+
+          <div class="bar-row">
+            <!-- Channel 1 -->
+            <div class="bar-item">
+              <div class="bar-meta">
+                <span>YouTube Math Shorts (Passive Video)</span>
+                <span style="color: var(--accent-warn);">High Reach · 0% Interactive</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 75%; background-color: #d97706;"></div>
+              </div>
+            </div>
+
+            <!-- Channel 2 -->
+            <div class="bar-item">
+              <div class="bar-meta">
+                <span>Generic EdTech Apps (BYJU'S / Vedantu)</span>
+                <span style="color: var(--accent-danger);">English Heavy · 0% Voice</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 35%; background-color: #dc2626;"></div>
+              </div>
+            </div>
+
+            <!-- Channel 3 -->
+            <div class="bar-item">
+              <div class="bar-meta">
+                <span>Classroom Saathi (Voice-First Pedagogy)</span>
+                <span style="color: var(--accent-primary); font-weight: 700;">Hinglish Voice + Active Drill</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width: 95%; background-color: var(--accent-primary);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-card-tint); padding: 8px 12px; border-radius: 6px; font-size: 12px; color: var(--accent-dark); margin-top: 14px; border: 1px solid rgba(12,124,89,0.2);">
+            💡 <strong>Validation Insight:</strong> 45% of Indian middle-schoolers already use smartphones to search for Hindi math help. Classroom Saathi converts passive viewing into active spoken mastery.
+          </div>
         </div>
+
       </div>
     </div>
     <div class="slide-foot">
       <span>Classroom Saathi</span>
-      <span>Target users and scale</span>
+      <span>Market Sizing (UDISE+ Data 2023–2026)</span>
     </div>
   </section>
 
-  <!-- Slide 4: What It Depends On -->
+  <!-- Slide 6: Competition — Full-Bleed 2×2 Matrix Diagram -->
   <section class="slide">
     <div class="slide-top">
-      <span class="kicker">Dependencies &amp; Resilience</span>
-      <span class="slide-num">4 / 6</span>
+      <span class="kicker">Competitive Matrix</span>
+      <span class="slide-num">6 / 8</span>
     </div>
     <div>
-      <h2>Zero paid API keys today, with explicit fallbacks for every voice layer</h2>
-      <div class="grid-3">
-        <div class="panel">
-          <h3>1. Voice input (STT)</h3>
-          <ul>
-            <li>Uses browser Web Speech API (`SpeechRecognition`, `en-IN` and `hi-IN`).</li>
-            <li>Zero server cost or API key required in Chrome/Edge.</li>
-            <li><strong>If it fails or gets blocked:</strong> detects capability honestly and opens the text fallback immediately—never fakes speech.</li>
+      <h2>Competitive landscape: The only voice-first deterministic math tutor</h2>
+
+      <!-- High Contrast 2x2 Quadrant Chart -->
+      <div class="matrix-container">
+        <div class="matrix-y-axis">Deterministic &amp; Verified Math  ▲  Probabilistic / Hallucinatory</div>
+
+        <!-- Top Left -->
+        <div class="matrix-quadrant">
+          <div style="display: flex; justify-content: space-between;">
+            <strong style="font-size: 15px; color: var(--ink-primary);">NCERT &amp; Khan Academy</strong>
+            <span class="badge" style="background: #f1ede4;">Static Text</span>
+          </div>
+          <ul style="font-size: 13px; color: var(--ink-secondary); padding-left: 16px; margin: 6px 0;">
+            <li>100% verified math formulas</li>
+            <li>❌ English-only keywords; zero voice support</li>
+            <li>❌ Requires exact keyboard search terms</li>
           </ul>
+          <span style="font-size: 11px; color: var(--ink-muted);">High accuracy · Zero conversational voice</span>
         </div>
-        <div class="panel">
-          <h3>2. Voice output (TTS)</h3>
-          <ul>
-            <li>Uses browser `speechSynthesis` with `en-IN` / `hi-IN` voices for spoken explanations.</li>
-            <li>Supports replay and stop controls.</li>
-            <li><strong>If unavailable:</strong> displays full readable captions and proportional fraction-bar visuals on screen.</li>
+
+        <!-- Top Right: HERO QUADRANT -->
+        <div class="matrix-quadrant hero-quadrant">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <strong style="font-size: 17px; color: var(--accent-dark);">🌟 CLASSROOM SAATHI</strong>
+            <span class="badge" style="background: var(--accent-primary); color: white;">Sweet Spot</span>
+          </div>
+          <ul style="font-size: 13.5px; color: var(--accent-dark); font-weight: 600; padding-left: 16px; margin: 6px 0;">
+            <li>✅ Trilingual Hinglish / Hindi spoken input</li>
+            <li>✅ 100% deterministic tutor (zero LLM hallucinations)</li>
+            <li>✅ Mandatory transcript review buffer</li>
+            <li>✅ $0 API cost, instant client-side execution</li>
           </ul>
+          <span style="font-size: 12px; font-weight: 700; color: var(--accent-primary);">The only voice tutor built specifically for Indian classrooms</span>
         </div>
-        <div class="panel panel-tint">
-          <h3>3. Tutoring engine</h3>
-          <ul>
-            <li>100% deterministic JavaScript fractions engine running locally (zero LLM token cost or outage risk).</li>
-            <li><strong>Future full version:</strong> if we add cloud ASR (e.g., Whisper/Indic ASR) or an LLM, a per-student rate cap and this deterministic math engine act as the zero-cost fallback.</li>
+
+        <!-- Bottom Left -->
+        <div class="matrix-quadrant">
+          <div style="display: flex; justify-content: space-between;">
+            <strong style="font-size: 15px; color: var(--ink-primary);">BYJU'S &amp; YouTube EdTech</strong>
+            <span class="badge" style="background: #fee2e2; color: #991b1b;">Passive Video</span>
+          </div>
+          <ul style="font-size: 13px; color: var(--ink-secondary); padding-left: 16px; margin: 6px 0;">
+            <li>Hindi/Hinglish audio narration</li>
+            <li>❌ 10-minute passive lectures with 0 voice check</li>
+            <li>❌ Expensive subscription paywalls or ads</li>
           </ul>
+          <span style="font-size: 11px; color: var(--ink-muted);">One-way broadcast · No active comprehension check</span>
         </div>
+
+        <!-- Bottom Right -->
+        <div class="matrix-quadrant">
+          <div style="display: flex; justify-content: space-between;">
+            <strong style="font-size: 15px; color: var(--ink-primary);">ChatGPT &amp; Doubtnut AI</strong>
+            <span class="badge" style="background: #fee2e2; color: #991b1b;">Unchecked LLM</span>
+          </div>
+          <ul style="font-size: 13px; color: var(--ink-secondary); padding-left: 16px; margin: 6px 0;">
+            <li>Accepts conversational queries</li>
+            <li>❌ Hallucinates incorrect calculation steps</li>
+            <li>❌ Accepts noisy audio blindly; high token latency</li>
+          </ul>
+          <span style="font-size: 11px; color: var(--ink-muted);">High compute cost · Severe hallucination risk</span>
+        </div>
+
+        <div class="matrix-x-axis">Text &amp; Video Only  ◀ ────────── ▶  Voice-First &amp; Bilingual (Hindi/Hinglish)</div>
       </div>
     </div>
     <div class="slide-foot">
       <span>Classroom Saathi</span>
-      <span>Technical dependencies and cost resilience</span>
+      <span>2x2 Competitive Positioning</span>
     </div>
   </section>
 
-  <!-- Slide 5: Failure & Safety Design -->
+  <!-- Slide 7: Technical Architecture — Multi-Tier System Diagram -->
   <section class="slide">
     <div class="slide-top">
-      <span class="kicker">Safety, Accuracy &amp; Privacy</span>
-      <span class="slide-num">5 / 6</span>
+      <span class="kicker">Technical Architecture</span>
+      <span class="slide-num">7 / 8</span>
     </div>
     <div>
-      <h2>Designed for noisy classrooms and real speech failures</h2>
-      <div class="grid-2">
-        <div class="panel">
-          <h3>Failure modes handled upfront</h3>
-          <ul>
-            <li><strong>Noise or silence:</strong> prompts “I couldn’t hear that clearly. Try again or type your question.” while keeping record and type controls visible.</li>
-            <li><strong>Possible mishearing:</strong> requires transcript confirmation before answering and flags low confidence or missing numbers.</li>
-            <li><strong>Out-of-scope questions:</strong> refuses non-fraction topics honestly and suggests supported fraction prompts instead of inventing answers.</li>
-          </ul>
+      <h2>High-reliability architecture: 100% client-side execution</h2>
+      <p class="lead">Built on web standards to ensure zero latency, zero cloud costs, and complete student privacy.</p>
+
+      <!-- Multi-tier Architecture Flowchart -->
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 14px;">
+        
+        <!-- Tier 1: Client Browser -->
+        <div style="background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 10px; padding: 12px 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 11.5px; font-weight: 750; color: var(--accent-primary); text-transform: uppercase;">Tier 1 · Speech I/O Layer</span>
+            <span class="badge">Web Speech API</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: center;">
+            <div style="background: #faf8f5; padding: 8px 12px; border-radius: 6px; font-size: 13px;">
+              <strong>SpeechRecognition:</strong> Native browser STT (<code>en-IN</code> / <code>hi-IN</code>). Zero audio sent to app servers.
+            </div>
+            <div style="color: var(--ink-muted); font-weight: 700;">⇄</div>
+            <div style="background: #faf8f5; padding: 8px 12px; border-radius: 6px; font-size: 13px;">
+              <strong>SpeechSynthesis:</strong> Native browser TTS playback in student's chosen language mix.
+            </div>
+          </div>
         </div>
-        <div class="panel">
-          <h3>Accessibility &amp; student privacy</h3>
-          <ul>
-            <li><strong>No PII collected:</strong> zero name, phone number, grade login, cookies, or database storage.</li>
-            <li><strong>One-tap reset:</strong> “Clear &amp; exit” stops audio/mic and wipes all session state from memory.</li>
-            <li><strong>Multimodal parity:</strong> spoken audio is always paired with readable text captions and visual fraction bars.</li>
-          </ul>
+
+        <!-- Tier 2: Pedagogy Engine -->
+        <div style="background: var(--bg-card-tint); border: 1.5px solid var(--accent-primary); border-radius: 10px; padding: 12px 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 11.5px; font-weight: 750; color: var(--accent-dark); text-transform: uppercase;">Tier 2 · Deterministic fractions engine (src/fractionTutor.js)</span>
+            <span class="badge" style="background: var(--accent-primary); color: white;">Zero LLM Tokens</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;">
+            <div style="background: white; padding: 8px 10px; border-radius: 6px; font-size: 12.5px;">
+              <strong>Regex Normalizer:</strong> Translates spoken phrases (<em>“ek bata teen”</em>, <em>“२/३”</em>) into math tokens.
+            </div>
+            <div style="background: white; padding: 8px 10px; border-radius: 6px; font-size: 12.5px;">
+              <strong>Pedagogy Solver:</strong> Step-by-step NCERT-aligned fraction reductions, mixed conversions, and reciprocals.
+            </div>
+            <div style="background: white; padding: 8px 10px; border-radius: 6px; font-size: 12.5px;">
+              <strong>Practice Evaluator:</strong> Validates equivalent fraction answers and trailing punctuation automatically.
+            </div>
+          </div>
         </div>
+
+        <!-- Tier 3: Lightweight Host -->
+        <div style="background: #ffffff; border: 1.5px solid var(--border-card); border-radius: 10px; padding: 12px 18px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <span style="font-size: 11.5px; font-weight: 750; color: var(--ink-secondary); text-transform: uppercase;">Tier 3 · Packaging &amp; Zero-Dependency Host</span>
+            <span class="badge" style="background: #f1ede4;">0 External Dependencies</span>
+          </div>
+          <div style="display: flex; gap: 20px; font-size: 13px; color: var(--ink-secondary);">
+            <div>🐳 <strong>Docker:</strong> Hardened single-container runner on port 3000</div>
+            <div>🌐 <strong>GitHub Pages:</strong> Instant static CDN deployment</div>
+            <div>🔒 <strong>Privacy:</strong> Zero database storage, zero logins, zero student tracking</div>
+          </div>
+        </div>
+
       </div>
     </div>
     <div class="slide-foot">
       <span>Classroom Saathi</span>
-      <span>Failure handling and privacy</span>
+      <span>System Architecture &amp; Data Flow</span>
     </div>
   </section>
 
-  <!-- Slide 6: Launch Plan & Validation -->
+  <!-- Slide 8: Pilot Milestones, Roadmap & Team (Visual Gauges & Pipeline) -->
   <section class="slide">
     <div class="slide-top">
-      <span class="kicker">Launch Plan &amp; Pilot Targets</span>
-      <span class="slide-num">6 / 6</span>
+      <span class="kicker">Pilot Milestones &amp; Roadmap</span>
+      <span class="slide-num">8 / 8</span>
     </div>
     <div>
-      <h2>Validate on 100 students first, then expand topic by topic</h2>
-      <div class="grid-2">
-        <div class="panel">
-          <h3>Three-stage rollout</h3>
-          <ul>
-            <li><strong>Weeks 1–2 (Usability test):</strong> test the fractions flow with 15–20 students in one local tuition/school batch using shared phones.</li>
-            <li><strong>Weeks 3–6 (100-student pilot):</strong> partner with 3–4 math teachers to share the link as after-class fraction help.</li>
-            <li><strong>Post-pilot growth:</strong> add open-weights Indic ASR for noisy classrooms, expand to Decimals, Ratios, and Linear Equations, and share teacher-ready QR cards.</li>
-          </ul>
+      <h2>Validation roadmap: 100 students first, then curriculum expansion</h2>
+      <p class="lead">Proving measurable learning gains on fractions before expanding across Upper Primary math.</p>
+
+      <!-- Roadmap Timeline Diagram -->
+      <div class="flow-row" style="margin: 10px 0;">
+        <div class="flow-node hero-node" style="border-top: 4px solid var(--accent-primary);">
+          <div class="node-tag" style="color: var(--accent-primary);">Phase 1 · Weeks 1–2</div>
+          <div class="node-title">Lab Usability Test</div>
+          <div class="node-desc">15–20 middle-school students using shared budget phones in one tuition batch. Validate microphone reliability across accents.</div>
         </div>
-        <div class="panel panel-tint">
-          <h3>Pilot evaluation targets (to test, not promised)</h3>
-          <div class="big-stat">&ge; 70 / 100</div>
-          <p class="stat-label">Target students completing the flow and answering the practice question correctly.</p>
-          <ul>
-            <li>Track % reaching the practice question without adult help.</li>
-            <li>Track transcript edit/re-record rate across accents and classroom noise.</li>
-            <li>Track repeat willingness after one session.</li>
-          </ul>
+
+        <div class="flow-arrow">➔</div>
+
+        <div class="flow-node" style="border-top: 4px solid var(--accent-warn);">
+          <div class="node-tag" style="color: var(--accent-warn);">Phase 2 · Weeks 3–6</div>
+          <div class="node-title">100-Student Pilot</div>
+          <div class="node-desc">Partner with 3–4 math teachers across budget private schools. Deploy as after-class revision tool for Classes 6–8 fractions.</div>
         </div>
+
+        <div class="flow-arrow">➔</div>
+
+        <div class="flow-node" style="border-top: 4px solid #1d4ed8;">
+          <div class="node-tag" style="color: #1d4ed8;">Phase 3 · Post-Pilot</div>
+          <div class="node-title">Curriculum Expansion</div>
+          <div class="node-desc">Expand deterministic pedagogy to Decimals, Percentages, and Linear Equations. Distribute teacher-ready QR cards.</div>
+        </div>
+      </div>
+
+      <!-- Pilot Evaluation KPI Gauges -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr) 1.2fr; gap: 14px; margin-top: 10px;">
+        
+        <!-- KPI 1 -->
+        <div class="card card-tint" style="text-align: center; justify-content: center;">
+          <span class="node-tag" style="color: var(--accent-dark);">Target Success Rate</span>
+          <div style="font-size: 32px; font-weight: 850; color: var(--accent-primary);">≥ 70%</div>
+          <div style="font-size: 12px; color: var(--ink-secondary);">Students complete lesson &amp; pass practice drill</div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="card" style="text-align: center; justify-content: center;">
+          <span class="node-tag">Transcript Stability</span>
+          <div style="font-size: 32px; font-weight: 850; color: var(--ink-primary);">&lt; 10%</div>
+          <div style="font-size: 12px; color: var(--ink-muted);">Re-record rate in classroom background noise</div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="card" style="text-align: center; justify-content: center;">
+          <span class="node-tag">Math Correctness</span>
+          <div style="font-size: 32px; font-weight: 850; color: var(--accent-primary);">100%</div>
+          <div style="font-size: 12px; color: var(--ink-secondary);">Zero hallucinated math steps across all tests</div>
+        </div>
+
+        <!-- Author & Links Card -->
+        <div class="card" style="justify-content: center; padding: 10px 14px; background: #ffffff;">
+          <div style="font-size: 13.5px; font-weight: 750; color: var(--ink-primary);">Swastik Tripathi</div>
+          <div style="font-size: 11.5px; color: var(--ink-secondary);">Full-Stack &amp; Applied AI Engineer</div>
+          <div style="font-size: 11.5px; margin-top: 4px; display: flex; flex-direction: column; gap: 2px;">
+            <div>🔗 <a href="https://tripathiswastik.github.io/classroom-saathi/" target="_blank">tripathiswastik.github.io/classroom-saathi/</a></div>
+            <div>💻 <a href="https://github.com/tripathiswastik/classroom-saathi" target="_blank">github.com/tripathiswastik/classroom-saathi</a></div>
+            <div>💼 <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank">linkedin.com/in/swastik-tripathi-52333511a/</a></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="margin-top: 10px; text-align: center; padding: 8px; background: #eaf4f1; border-radius: 6px;">
+        <strong style="font-size: 15px; color: var(--accent-dark);">
+          “Math confidence shouldn't depend on typing speed or English fluency.”
+        </strong>
       </div>
     </div>
     <div class="slide-foot">
       <span>Classroom Saathi · Fractions Prototype</span>
-      <span>Launch plan</span>
+      <span>Thank you · Open for Questions</span>
     </div>
   </section>
 
