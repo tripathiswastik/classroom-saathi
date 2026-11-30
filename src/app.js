@@ -29,12 +29,15 @@ const state = {
   listeningTarget: null, // null | 'question' | 'practice'
   confirmedQuestion: '',
   currentLesson: null,
+  practiceScoredForLesson: false,
+  solvedCount: 0,
   lastSpokenAudioText: '',
   lastLanguageMix: 'english'
 };
 
 const els = {
   flowStepper: document.getElementById('flowStepper'),
+  sessionBadge: document.getElementById('sessionBadge'),
   exitBtn: document.getElementById('exitBtn'),
   capabilityBanner: document.getElementById('capabilityBanner'),
   askCard: document.getElementById('askCard'),
@@ -208,6 +211,43 @@ function renderVisual(visual) {
   }
   els.fractionVisual.classList.remove('hidden');
 
+  if (visual.kind === 'fraction_of_area' && visual.outer && visual.inner) {
+    const { outer, inner, result, label } = visual;
+    appendFractionVisualRow(`Step 1: Start with ${outer.raw} (${outer.num} of ${outer.den} shaded)`, outer.num, outer.den, false);
+
+    const totalParts = outer.den * inner.den;
+    const row = document.createElement('div');
+    row.className = 'visual-row';
+    const cap = document.createElement('div');
+    cap.className = 'visual-caption';
+    const leftSpan = document.createElement('span');
+    leftSpan.textContent = `Step 2: Take ${inner.raw} of the shaded part`;
+    const rightSpan = document.createElement('span');
+    rightSpan.textContent = `${outer.num * inner.num}/${totalParts}${label && label !== `${outer.num * inner.num}/${totalParts}` ? ` = ${label}` : ''}`;
+    cap.append(leftSpan, rightSpan);
+
+    const bar = document.createElement('div');
+    bar.className = 'fraction-bar';
+    bar.style.gridTemplateColumns = `repeat(${totalParts}, 1fr)`;
+    for (let i = 0; i < totalParts; i += 1) {
+      const outerIdx = Math.floor(i / inner.den);
+      const innerIdx = i % inner.den;
+      const cell = document.createElement('div');
+      cell.className = 'fraction-cell';
+      cell.style.setProperty('--cell-i', String(i));
+      if (outerIdx < outer.num) {
+        cell.classList.add(innerIdx < inner.num ? 'shaded-focus' : 'shaded-dim');
+      }
+      if (innerIdx === inner.den - 1 && outerIdx < outer.num) {
+        cell.classList.add('group-end');
+      }
+      bar.appendChild(cell);
+    }
+    row.append(cap, bar);
+    els.fractionVisual.appendChild(row);
+    return;
+  }
+
   if (visual.kind === 'many' && Array.isArray(visual.fractions)) {
     visual.fractions.forEach((f, idx) => {
       const opLabel = idx === 0 ? '' : ` ${f.op || '+'} `;
@@ -287,6 +327,7 @@ function renderLesson(questionText, preferredLang = null, { focusLesson = true }
   const lesson = buildFractionLesson(clean, effectivePreferred);
   state.confirmedQuestion = clean;
   state.currentLesson = lesson;
+  state.practiceScoredForLesson = false;
   syncLessonLangPills(lesson.language);
 
   setPhase('lesson');
@@ -343,6 +384,16 @@ function renderLesson(questionText, preferredLang = null, { focusLesson = true }
   }
 }
 
+function updateSessionBadge() {
+  if (!els.sessionBadge) return;
+  if (state.solvedCount > 0) {
+    els.sessionBadge.textContent = `${state.solvedCount} solved`;
+    els.sessionBadge.classList.remove('hidden');
+  } else {
+    els.sessionBadge.classList.add('hidden');
+  }
+}
+
 function checkPracticeAnswer(rawAnswer) {
   if (!state.currentLesson?.practice) return;
   const result = evaluatePracticeAnswer(
@@ -353,7 +404,17 @@ function checkPracticeAnswer(rawAnswer) {
 
   els.feedbackBox.classList.remove('hidden', 'ok', 'retry');
   els.feedbackBox.classList.add(result.correct ? 'ok' : 'retry');
-  els.feedbackText.textContent = result.feedback;
+
+  if (result.correct) {
+    if (!state.practiceScoredForLesson) {
+      state.practiceScoredForLesson = true;
+      state.solvedCount += 1;
+      updateSessionBadge();
+    }
+    els.feedbackText.textContent = `You got it! ${result.feedback}`;
+  } else {
+    els.feedbackText.textContent = result.feedback;
+  }
 
   if (result.correct && state.currentLesson.practice.visualAfter) {
     renderVisual(state.currentLesson.practice.visualAfter);
@@ -365,12 +426,17 @@ function checkPracticeAnswer(rawAnswer) {
   speakLessonAudio(result.feedback, state.currentLesson.language);
 }
 
-function resetSession() {
+function resetSession({ clearScore = false } = {}) {
   stopListening();
   stopAllAudio();
 
   state.confirmedQuestion = '';
   state.currentLesson = null;
+  state.practiceScoredForLesson = false;
+  if (clearScore) {
+    state.solvedCount = 0;
+    updateSessionBadge();
+  }
   state.lastSpokenAudioText = '';
   els.questionInput.value = '';
   els.transcriptEdit.value = '';
@@ -561,9 +627,9 @@ els.practiceForm.addEventListener('submit', (e) => {
   checkPracticeAnswer(val);
 });
 
-els.newQuestionBtn.addEventListener('click', resetSession);
-els.askDifferentBtn.addEventListener('click', resetSession);
-els.exitBtn.addEventListener('click', resetSession);
+els.newQuestionBtn.addEventListener('click', () => resetSession({ clearScore: false }));
+els.askDifferentBtn.addEventListener('click', () => resetSession({ clearScore: false }));
+els.exitBtn.addEventListener('click', () => resetSession({ clearScore: true }));
 
 initCapabilities();
 attachSpotlightCards('.spotlight-card');

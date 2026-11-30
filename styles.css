@@ -90,6 +90,32 @@ body::after {
   gap: 12px;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.session-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ok-ink);
+  background-color: var(--ok-bg);
+  border: 1px solid rgba(21, 128, 61, 0.25);
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.real-life-label {
+  margin-top: 4px;
+}
+
+.sample-chip-story {
+  background-color: #f6faf8;
+  border-color: rgba(14, 107, 94, 0.25);
+}
+
 .brand-mark {
   width: 28px;
   height: 28px;
@@ -653,6 +679,20 @@ input[type="text"] {
   border-color: #c27803;
 }
 
+.fraction-cell.shaded-dim {
+  background-color: rgba(14, 107, 94, 0.25);
+  border-color: rgba(14, 107, 94, 0.45);
+}
+
+.fraction-cell.shaded-focus {
+  background-color: #c27803;
+  border-color: #92400e;
+}
+
+.fraction-cell.group-end {
+  margin-right: 2px;
+}
+
 .practice-panel {
   border-top: 1px solid var(--border);
   padding-top: 16px;
@@ -925,15 +965,11 @@ input[type="text"] {
 @keyframes ms-clip-blur {
   from {
     opacity: 0;
-    filter: blur(5px);
-    clip-path: inset(0 0 100% 0);
-    transform: translateY(5px);
+    transform: translate3d(0, 6px, 0);
   }
   to {
     opacity: 1;
-    filter: blur(0);
-    clip-path: inset(0 0 0% 0);
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 

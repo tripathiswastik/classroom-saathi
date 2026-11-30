@@ -3,6 +3,9 @@
  * Pure, dependency-free ES module supporting English, Hinglish, and Hindi.
  */
 
+export const MAX_TRANSCRIPT_CHARS = 500;
+export const MAX_OPERANDS = 8;
+
 const HINGLISH_WORDS = new Set([
   'kaise', 'kya', 'kyu', 'kyon', 'karun', 'karu', 'kare', 'karen', 'karein',
   'hoga', 'hogi', 'hain', 'hai', 'yeh', 'ye', 'woh', 'wo', 'batao', 'bataye',
@@ -250,6 +253,10 @@ function extractStandaloneWholes(normalized, items) {
     if (insideFrac) continue;
     const before = normalized.slice(Math.max(0, start - 16), start).toLowerCase();
     const after = normalized.slice(end, end + 16).toLowerCase();
+    const rawToken = m[1].toLowerCase();
+    if (rawToken === 'do' && (/\b(?:how|what|why|when|where)\s+$/i.test(before) || /^\s+(?:you|we|they|i|not|it|this|that)\b/i.test(after))) continue;
+    if ((rawToken === 'एक' || rawToken === 'ek') && !/^\s*(?:का|की|के|को|से|सही|÷|\*|×|\+|-|\d|$)/.test(after) && !/(?:का|की|के|को|से|÷|\*|×|\+|-)\s*$/.test(before)) continue;
+    if (rawToken === 'one' && /^\s+(?:fraction|fractions|whole|part|parts|number|piece|pieces|roti|time|question|step|more|car|rectangle|book)(?=$|[\s.,?!])/i.test(after)) continue;
     if (/(?:class|कक्षा)\s*$/i.test(before) || /\.\d/.test(after) || /\d\.$/.test(before)) continue;
     if (/^\s*\//.test(after)) continue;
     const val = parseNumberToken(m[1]);
@@ -288,10 +295,16 @@ export function assessTranscriptClarity(transcript, confidence = null) {
   if (!text) {
     return { needsExtraCheck: true, reason: 'empty' };
   }
+  if (text.length > MAX_TRANSCRIPT_CHARS) {
+    return { needsExtraCheck: true, reason: 'too_long' };
+  }
   if (typeof confidence === 'number' && confidence > 0 && confidence < 0.72) {
     return { needsExtraCheck: true, reason: 'low_confidence' };
   }
   const { normalized, items } = extractFractions(text);
+  if (items.length > MAX_OPERANDS) {
+    return { needsExtraCheck: true, reason: 'too_many_operands' };
+  }
   if (hasChainedOrAmbiguousMath(normalized)) {
     return { needsExtraCheck: true, reason: 'chained_fraction' };
   }
@@ -771,17 +784,25 @@ function solveMultiply(f1, f2, lang, wholeQuantity = null) {
         hindi: `${wholeQuantity} को 2 बराबर समूहों में बाँटें।`
       })
     },
-    visual: {
-      kind: 'many',
-      fractions: wholeQuantity === null
-        ? [
-          { num: first.num, den: first.den, raw: f1.raw },
-          { num: second.num, den: second.den, raw: f2.raw, op: '×' }
-        ]
-        : [{ num: first.num, den: first.den, raw: `${f1.raw} of ${wholeQuantity}` }],
-      result: { num: answerNum, den: answerDen },
-      label: answer
-    }
+    visual: wholeQuantity === null && first.num <= first.den && second.num <= second.den && first.den * second.den <= 24
+      ? {
+        kind: 'fraction_of_area',
+        outer: { num: second.num, den: second.den, raw: f2.raw },
+        inner: { num: first.num, den: first.den, raw: f1.raw },
+        result: { num: answerNum, den: answerDen },
+        label: answer
+      }
+      : {
+        kind: 'many',
+        fractions: wholeQuantity === null
+          ? [
+            { num: first.num, den: first.den, raw: f1.raw },
+            { num: second.num, den: second.den, raw: f2.raw, op: '×' }
+          ]
+          : [{ num: first.num, den: first.den, raw: `${f1.raw} of ${wholeQuantity}` }],
+        result: { num: answerNum, den: answerDen },
+        label: answer
+      }
   };
 }
 
@@ -1435,9 +1456,17 @@ export function buildFractionLesson(transcript, preferredLang = null) {
   const validLang = preferredLang === 'english' || preferredLang === 'hinglish' || preferredLang === 'hindi'
     ? preferredLang
     : null;
-  const lang = validLang || detectLanguageMix(transcript);
-  const { normalized, items } = extractFractions(transcript);
+  const rawText = String(transcript || '');
+  const lang = validLang || detectLanguageMix(rawText.slice(0, MAX_TRANSCRIPT_CHARS));
+  if (rawText.trim().length > MAX_TRANSCRIPT_CHARS) {
+    return ambiguousFractionResponse('', lang);
+  }
+  const { normalized, items } = extractFractions(rawText);
   const lower = normalized.toLowerCase();
+
+  if (items.length > MAX_OPERANDS) {
+    return ambiguousFractionResponse(rawText, lang);
+  }
 
   if (items.some((item) => item.den === 0)) {
     return solveZeroDenominator(lang);
@@ -1468,30 +1497,37 @@ export function buildFractionLesson(transcript, preferredLang = null) {
   const wantsBasics = hasFractionTerm && hasBasicsCue;
 
   if (wantsReciprocal) {
-    if (items.length >= 1) return solveReciprocal(items[0], lang);
-    if (wholes.length >= 1) return solveReciprocal({ type: 'whole', num: wholes[0].value, den: 1, raw: String(wholes[0].value) }, lang);
-    return solveReciprocal({ type: 'simple', num: 3, den: 7, raw: '3/7' }, lang);
+    if (items.length === 1 && wholes.length === 0) return solveReciprocal(items[0], lang);
+    if (items.length === 0 && wholes.length === 1) return solveReciprocal({ type: 'whole', num: wholes[0].value, den: 1, raw: String(wholes[0].value) }, lang);
+    if (items.length === 0 && wholes.length === 0) return solveReciprocal({ type: 'simple', num: 3, den: 7, raw: '3/7' }, lang);
+    return ambiguousFractionResponse(transcript, lang);
   }
 
   if (wantsDivide) {
-    if (items.length >= 2) {
+    if (items.length === 2 && wholes.length === 0) {
       return solveDivide(items[0], items[1], lang);
     }
-    if (items.length === 1 && wholes.length >= 1) {
+    if (items.length === 1 && wholes.length === 1) {
       const w = wholes[0];
       const wholeItem = { type: 'whole', num: w.value, den: 1, raw: String(w.value) };
       return w.index < items[0].index
         ? solveDivide(wholeItem, items[0], lang)
         : solveDivide(items[0], wholeItem, lang);
     }
-    return solveDivideConcept(lang);
+    if (items.length === 0 && wholes.length === 0) {
+      return solveDivideConcept(lang);
+    }
+    return ambiguousFractionResponse(transcript, lang);
   }
 
-  if (items.length === 4 && wantsCompare && wantsFractionOf) {
+  if (items.length === 4 && wholes.length === 0 && wantsCompare && wantsFractionOf) {
     return solveCompareProducts(items[0], items[1], items[2], items[3], lang);
   }
 
   if (items.length >= 2 && wantsAddSub) {
+    if (wholes.length > 0) {
+      return ambiguousFractionResponse(transcript, lang);
+    }
     const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
     if (isSub && items.length === 2 && /\bsubtract\b[\s\S]*\bfrom\b/i.test(transcript)) {
       return solveAddSub(items[1], items[0], '-', lang);
@@ -1499,53 +1535,69 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return solveAddSubMany(items, isSub ? '-' : '+', lang, normalized);
   }
 
-  if (items.length === 1 && wantsAddSub && wholes.length >= 1) {
-    const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
-    const w = wholes[0];
-    const wholeItem = { type: 'whole', num: w.value, den: 1, raw: String(w.value) };
-    if (isSub && /\bsubtract\b[\s\S]*\bfrom\b/i.test(transcript)) {
-      return w.index > items[0].index
-        ? solveAddSub(wholeItem, items[0], '-', lang)
-        : solveAddSub(items[0], wholeItem, '-', lang);
+  if (items.length === 1 && wantsAddSub) {
+    if (wholes.length === 1) {
+      const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
+      const w = wholes[0];
+      const wholeItem = { type: 'whole', num: w.value, den: 1, raw: String(w.value) };
+      if (isSub && /\bsubtract\b[\s\S]*\bfrom\b/i.test(transcript)) {
+        return w.index > items[0].index
+          ? solveAddSub(wholeItem, items[0], '-', lang)
+          : solveAddSub(items[0], wholeItem, '-', lang);
+      }
+      return w.index < items[0].index
+        ? solveAddSub(wholeItem, items[0], isSub ? '-' : '+', lang)
+        : solveAddSub(items[0], wholeItem, isSub ? '-' : '+', lang);
     }
-    return w.index < items[0].index
-      ? solveAddSub(wholeItem, items[0], isSub ? '-' : '+', lang)
-      : solveAddSub(items[0], wholeItem, isSub ? '-' : '+', lang);
+    return ambiguousFractionResponse(transcript, lang);
   }
 
-  if (items.length >= 2 && wantsCompare && !wantsMultiply) {
-    return solveCompare(items[0], items[1], lang);
+  if (wantsCompare && !wantsMultiply && items.length > 0) {
+    if (items.length === 2 && wholes.length === 0) {
+      return solveCompare(items[0], items[1], lang);
+    }
+    return ambiguousFractionResponse(transcript, lang);
   }
 
-  const wantsUnitRateMultiply = wholes.length >= 1 && items.length === 1
+  const wantsUnitRateMultiply = wholes.length === 1 && items.length === 1
     && /(total|altogether|distance|cover|reads?|lit(?:re|er)s?|hours?|kul|kitni|kitne|कुल|कितनी|कितने|दूरी|लीटर|घंट[ाे])/i.test(lower);
   const shouldMultiply = wantsMultiply
     || wantsUnitRateMultiply
     || (wantsFractionOf && !wantsAddSub && !wantsCompare && !wantsMixedExplicit && !wantsSimplify && !wantsBasics);
 
-  if (shouldMultiply && items.length >= 2) {
-    return solveMultiply(items[0], items[1], lang);
-  }
-
-  if (shouldMultiply && items.length === 1) {
-    const quantity = extractWholeQuantity(lower, items);
-    if (quantity !== null) {
-      return solveMultiply(items[0], null, lang, quantity);
+  if (shouldMultiply) {
+    if (items.length === 2 && wholes.length === 0) {
+      return solveMultiply(items[0], items[1], lang);
+    }
+    if (items.length === 1) {
+      const quantity = wholes.length <= 1 ? extractWholeQuantity(lower, items) : null;
+      if (quantity !== null) {
+        return solveMultiply(items[0], null, lang, quantity);
+      }
+    }
+    if (items.length > 2 || (items.length >= 1 && wholes.length > 1) || (items.length === 2 && wholes.length > 0)) {
+      return ambiguousFractionResponse(transcript, lang);
     }
   }
 
-  if (wantsMultiply && items.length === 0) {
+  if (wantsMultiply && items.length === 0 && wholes.length === 0) {
     return solveMultiplyConcept(lang);
   }
 
   if (items.length >= 1 && wantsMixed) {
+    if (items.length > 1) {
+      return ambiguousFractionResponse(transcript, lang);
+    }
     if (items[0].type === 'mixed' || items[0].num > items[0].den) {
       return solveMixedConversion(items[0], lang);
     }
     return solveProperNotMixed(items[0], lang);
   }
 
-  if (items.length >= 1 && (wantsSimplify || (!wantsBasics && items.length === 1 && items[0].type === 'simple'))) {
+  if (items.length >= 1 && (wantsSimplify || (!wantsBasics && items[0].type === 'simple'))) {
+    if (items.length > 1) {
+      return ambiguousFractionResponse(transcript, lang);
+    }
     return solveSimplify(items[0], lang);
   }
 

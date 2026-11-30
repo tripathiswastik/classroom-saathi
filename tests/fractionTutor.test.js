@@ -451,3 +451,36 @@ test('handles fraction division across whole/mixed/proper, Hindi order, zero gua
   assert.equal(divConcept.supported, true);
   assert.equal(divConcept.topic, 'divide');
 });
+
+test('never silently ignores extra operands and enforces input length/operand limits', () => {
+  for (const multiExtra of [
+    'Divide 1/2 by 3/4 by 5/6',
+    'Multiply 1/2 by 3/4 by 5/6',
+    'Compare 1/2, 2/3, and 3/4',
+    'Simplify 6/8 and 4/6',
+    'Convert 7/3 and 5/2 to mixed fraction',
+    'Reciprocal of 3/7 and 5/8'
+  ]) {
+    const res = buildFractionLesson(multiExtra);
+    assert.equal(res.supported, false, `${multiExtra} must ask for clarification`);
+    assert.equal(res.topic, 'ambiguous', `${multiExtra} should route to ambiguous`);
+  }
+
+  const huge = 'Add ' + '1/2 + '.repeat(120) + '1/4';
+  assert.equal(assessTranscriptClarity(huge).reason, 'too_long');
+  assert.equal(buildFractionLesson(huge).topic, 'ambiguous');
+
+  const tooMany = '1/2 + 1/3 + 1/4 + 1/5 + 1/6 + 1/7 + 1/8 + 1/9 + 1/10';
+  assert.equal(assessTranscriptClarity(tooMany).reason, 'too_many_operands');
+  assert.equal(buildFractionLesson(tooMany).topic, 'ambiguous');
+});
+
+test('emits stepped fraction_of_area visual for proper fraction-of problems like 1/3 of 3/4', () => {
+  const res = buildFractionLesson('What is 1/3 of 3/4?');
+  assert.equal(res.supported, true);
+  assert.equal(res.topic, 'multiply');
+  assert.equal(res.visual.kind, 'fraction_of_area');
+  assert.deepEqual(res.visual.outer, { num: 3, den: 4, raw: '3/4' });
+  assert.deepEqual(res.visual.inner, { num: 1, den: 3, raw: '1/3' });
+  assert.deepEqual(res.visual.result, { num: 1, den: 4 });
+});
