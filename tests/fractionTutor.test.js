@@ -204,3 +204,51 @@ test('does not answer unsupported fraction topics with unrelated basics fallback
     assert.equal(res.practice, undefined, `${query} should not emit a practice question`);
   }
 });
+
+test('keeps compare, basics, fraction-of, subtract-from, and proper-mixed routing distinct', () => {
+  const cmp = buildFractionLesson('Which of 2/3 and 3/5 is bigger?');
+  assert.equal(cmp.topic, 'compare');
+  assert.match(cmp.explanation, /2\/3 is bigger/);
+
+  const basics = buildFractionLesson('What is the denominator of 3/4?');
+  assert.equal(basics.topic, 'basics');
+  assert.match(basics.explanation, /bottom number \(4\)/);
+
+  const fracOfWord = buildFractionLesson('What is 1/4 of twenty?');
+  assert.equal(fracOfWord.topic, 'multiply');
+  assert.match(fracOfWord.explanation, /answer is 5/);
+
+  const fracOfHinglish = buildFractionLesson('20 ka 1/4 kitna hoga?');
+  assert.equal(fracOfHinglish.topic, 'multiply');
+  assert.match(fracOfHinglish.explanation, /Jawab 5/);
+
+  const subFrom = buildFractionLesson('Subtract 1/4 from 3/4');
+  assert.equal(subFrom.topic, 'add_sub');
+  assert.match(subFrom.title, /3\/4 - 1\/4/);
+  assert.match(subFrom.explanation, /1\/2/);
+
+  const properMix = buildFractionLesson('Convert 3/4 to mixed fraction');
+  assert.equal(properMix.topic, 'convert_mixed');
+  assert.match(properMix.explanation, /less than 1 whole/);
+
+  const addConcept = buildFractionLesson('How do you add fractions?');
+  assert.equal(addConcept.supported, true);
+  assert.equal(addConcept.topic, 'add_sub');
+});
+
+test('accepts spoken whole numbers with trailing punctuation in practice answers', () => {
+  const sumLesson = buildFractionLesson('1/2 + 1/4 + 1/4');
+  const voiceOne = evaluatePracticeAnswer('One.', sumLesson.practice, 'english');
+  assert.equal(voiceOne.parsed, true);
+  assert.equal(voiceOne.correct, true);
+
+  const fracOfLesson = buildFractionLesson('What is 1/4 of 20?');
+  const voiceTen = evaluatePracticeAnswer('ten.', fracOfLesson.practice, 'english');
+  assert.equal(voiceTen.parsed, true);
+  assert.equal(voiceTen.correct, true);
+
+  const badFraction = evaluatePracticeAnswer('2/5', fracOfLesson.practice, 'english');
+  assert.equal(badFraction.parsed, true);
+  assert.equal(badFraction.correct, false);
+  assert.match(badFraction.feedback, /2\/5/);
+});

@@ -79,8 +79,8 @@ export function triggerClickSpark(target, {
   const layer = document.createElement('div');
   layer.className = 'rb-spark-layer';
   layer.setAttribute('aria-hidden', 'true');
-  layer.style.left = `${rect.left + rect.width / 2 + window.scrollX}px`;
-  layer.style.top = `${rect.top + rect.height / 2 + window.scrollY}px`;
+  layer.style.left = `${rect.left + rect.width / 2}px`;
+  layer.style.top = `${rect.top + rect.height / 2}px`;
 
   for (let i = 0; i < sparkCount; i += 1) {
     const angle = (360 / sparkCount) * i;

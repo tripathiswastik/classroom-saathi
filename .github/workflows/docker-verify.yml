@@ -20,7 +20,7 @@ jobs:
           node-version: "22"
 
       - name: Run unit tests
-        run: node --test tests/fractionTutor.test.js tests/publicFiles.test.js
+        run: node --test tests/*.test.js
 
       - name: Start app with Docker Compose (no .env, no secrets)
         run: docker compose up --build -d

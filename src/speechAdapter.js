@@ -1,7 +1,10 @@
 /**
  * Honest Web Speech API wrapper.
- * Detects real browser support and never simulates speech recognition.
+ * Detects real browser support, never simulates speech recognition,
+ * and isolates each STT/TTS run with generation/cancellation guards.
  */
+
+let speechGeneration = 0;
 
 export function getSpeechCapabilities(win = typeof window !== 'undefined' ? window : null) {
   if (!win) {
@@ -20,8 +23,8 @@ export function startSpeechCapture({
   onResult,
   onError,
   onEnd
-}) {
-  const RecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+}, win = typeof window !== 'undefined' ? window : null) {
+  const RecognitionCtor = win?.SpeechRecognition || win?.webkitSpeechRecognition;
   if (typeof RecognitionCtor !== 'function') {
     onError?.({
       code: 'unsupported',
@@ -37,8 +40,17 @@ export function startSpeechCapture({
   recognition.continuous = false;
 
   let delivered = false;
+  let cancelled = false;
+  let ended = false;
+
+  const finish = () => {
+    if (ended) return;
+    ended = true;
+    onEnd?.();
+  };
 
   recognition.onresult = (event) => {
+    if (cancelled) return;
     const first = event?.results?.[0]?.[0];
     const transcript = (first?.transcript || '').trim();
     const confidence = typeof first?.confidence === 'number' ? first.confidence : null;
@@ -54,8 +66,12 @@ export function startSpeechCapture({
   };
 
   recognition.onerror = (event) => {
+    if (cancelled) return;
     delivered = true;
     const errCode = event?.error || 'unknown';
+    if (errCode === 'aborted') {
+      return;
+    }
     if (errCode === 'not-allowed' || errCode === 'service-not-allowed') {
       onError?.({
         code: errCode,
@@ -77,18 +93,29 @@ export function startSpeechCapture({
   };
 
   recognition.onend = () => {
-    if (!delivered) {
+    if (!cancelled && !delivered) {
       onError?.({
         code: 'no-speech',
         message: 'I couldn’t hear that clearly. Try again or type your question.'
       });
     }
-    onEnd?.();
+    finish();
   };
 
   try {
     recognition.start();
-    return recognition;
+    return {
+      cancel() {
+        if (cancelled) return;
+        cancelled = true;
+        try {
+          recognition.abort();
+        } catch {
+          // Ignore abort errors during teardown
+        }
+        finish();
+      }
+    };
   } catch {
     onError?.({
       code: 'start-failed',
@@ -98,40 +125,48 @@ export function startSpeechCapture({
   }
 }
 
-export function speakText(text, langMix = 'english', onStateChange) {
-  if (typeof window === 'undefined' || !window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+export function speakText(text, langMix = 'english', onStateChange, win = typeof window !== 'undefined' ? window : null) {
+  if (!win || !win.speechSynthesis || typeof win.SpeechSynthesisUtterance !== 'function') {
     onStateChange?.(false);
     return false;
   }
 
+  const runId = ++speechGeneration;
   try {
-    window.speechSynthesis.cancel();
-    const utterance = new window.SpeechSynthesisUtterance(text);
+    win.speechSynthesis.cancel();
+    const utterance = new win.SpeechSynthesisUtterance(text);
     const targetLang = langMix === 'hindi' ? 'hi-IN' : 'en-IN';
     utterance.lang = targetLang;
     utterance.rate = 0.95;
 
-    const voices = window.speechSynthesis.getVoices?.() || [];
+    const voices = win.speechSynthesis.getVoices?.() || [];
     const matched = voices.find((v) => v.lang?.toLowerCase() === targetLang.toLowerCase())
       || voices.find((v) => v.lang?.toLowerCase().startsWith(targetLang.slice(0, 2)));
     if (matched) utterance.voice = matched;
 
-    utterance.onstart = () => onStateChange?.(true);
-    utterance.onend = () => onStateChange?.(false);
-    utterance.onerror = () => onStateChange?.(false);
+    utterance.onstart = () => {
+      if (runId === speechGeneration) onStateChange?.(true);
+    };
+    utterance.onend = () => {
+      if (runId === speechGeneration) onStateChange?.(false);
+    };
+    utterance.onerror = () => {
+      if (runId === speechGeneration) onStateChange?.(false);
+    };
 
-    window.speechSynthesis.speak(utterance);
+    win.speechSynthesis.speak(utterance);
     return true;
   } catch {
-    onStateChange?.(false);
+    if (runId === speechGeneration) onStateChange?.(false);
     return false;
   }
 }
 
-export function stopSpeech() {
-  if (typeof window !== 'undefined' && window.speechSynthesis) {
+export function stopSpeech(win = typeof window !== 'undefined' ? window : null) {
+  speechGeneration += 1;
+  if (win && win.speechSynthesis) {
     try {
-      window.speechSynthesis.cancel();
+      win.speechSynthesis.cancel();
     } catch {
       // Ignore synthesis cancel errors on teardown
     }

@@ -235,8 +235,9 @@ function hasUnparsedNumberRun(normalized) {
 
 function extractWholeQuantity(normalized) {
   const patterns = [
-    new RegExp(`\\b(?:had|has|have|owns|owned|bought|got|there are|there were|total of)\\s+(${NUM_TOKEN_PATTERN})(?=\\s|[,.?!]|$)`, 'i'),
-    /\bof\s+(\d+)\b/i
+    new RegExp(`\\b(?:had|has|have|owns|owned|bought|got|there are|there were|total of)\\s+(${NUM_TOKEN_PATTERN})(?!\\s*\\/|\\s+(?:${ORD_TOKEN_PATTERN})\\b)(?=\\s|[,.?!\u0964]|$)`, 'i'),
+    new RegExp(`\\bof\\s+(${NUM_TOKEN_PATTERN})(?!\\s*\\/|\\s+(?:${ORD_TOKEN_PATTERN})\\b)(?=\\s|[,.?!\u0964]|$)`, 'i'),
+    new RegExp(`(?:^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})(?=\\s+(?:ka|ki|ke)\\s+\\d+\\s*\\/\\s*\\d+)`, 'i')
   ];
   for (const pattern of patterns) {
     const match = normalized.match(pattern);
@@ -986,6 +987,104 @@ function solveEquivalentConcept(lang) {
   };
 }
 
+function solveAddSubConcept(isSub, lang) {
+  const opWord = isSub ? '-' : '+';
+  return {
+    supported: true,
+    topic: 'add_sub',
+    language: lang,
+    title: localized(lang, {
+      english: isSub ? 'How to subtract fractions' : 'How to add fractions',
+      hinglish: isSub ? 'Fractions kaise ghatate hain' : 'Fractions kaise jodte hain',
+      hindi: isSub ? 'भिन्न कैसे घटाते हैं' : 'भिन्न कैसे जोड़ते हैं'
+    }),
+    explanation: localized(lang, {
+      english: isSub
+        ? 'To subtract fractions, first make the bottom numbers (denominators) equal using a common multiple. Keep that common denominator at the bottom and subtract the top numbers.'
+        : 'To add fractions, first make the bottom numbers (denominators) equal using a common multiple. Keep that common denominator at the bottom and add the top numbers.',
+      hinglish: isSub
+        ? 'Fractions ghatane ke liye pehle neeche wale numbers (denominators) ko LCM se barabar banao. Phir neeche wahi denominator rakho aur upar wale numbers ghata do.'
+        : 'Fractions jodne ke liye pehle neeche wale numbers (denominators) ko LCM se barabar banao. Phir neeche wahi denominator rakho aur upar wale numbers jod do.',
+      hindi: isSub
+        ? 'भिन्नों को घटाने के लिए पहले नीचे की संख्याओं (हर) को समान बनाएं। फिर हर वही रखें और ऊपर की संख्याओं (अंश) को घटा दें।'
+        : 'भिन्नों को जोड़ने के लिए पहले नीचे की संख्याओं (हर) को समान बनाएं। फिर हर वही रखें और ऊपर की संख्याओं (अंश) को जोड़ दें।'
+    }),
+    workedExample: localized(lang, {
+      english: isSub
+        ? 'Worked example: 3/4 - 1/2 → 1/2 = 2/4, so 3/4 - 2/4 = 1/4.'
+        : 'Worked example: 1/3 + 1/6 → 1/3 = 2/6, so 2/6 + 1/6 = 3/6 = 1/2.',
+      hinglish: isSub
+        ? 'Example: 3/4 - 1/2 → 1/2 = 2/4 hota hai, toh 3/4 - 2/4 = 1/4.'
+        : 'Example: 1/3 + 1/6 → 1/3 = 2/6 hota hai, toh 2/6 + 1/6 = 3/6 = 1/2.',
+      hindi: isSub
+        ? 'उदाहरण: 3/4 - 1/2 → 1/2 = 2/4 होता है, इसलिए 3/4 - 2/4 = 1/4।'
+        : 'उदाहरण: 1/3 + 1/6 → 1/3 = 2/6 होता है, इसलिए 2/6 + 1/6 = 3/6 = 1/2।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: `Practice: What is ${isSub ? '3/4 - 1/4' : '1/4 + 1/4'}? (Give your answer in simplest form.)`,
+        hinglish: `Practice: ${isSub ? '3/4 - 1/4' : '1/4 + 1/4'} kitna hoga? (Simplest form mein batao.)`,
+        hindi: `अभ्यास: ${isSub ? '3/4 - 1/4' : '1/4 + 1/4'} कितना होगा? (सरलतम रूप में बताएं।)`
+      }),
+      expectedType: 'fraction',
+      expectedNum: 1,
+      expectedDen: 2,
+      unsimplifiedNum: 2,
+      unsimplifiedDen: 4,
+      hint: localized(lang, {
+        english: `${isSub ? '3 - 1' : '1 + 1'} = 2, over 4 gives 2/4 = 1/2.`,
+        hinglish: `${isSub ? '3 - 1' : '1 + 1'} = 2, yani 2/4, simplify karke 1/2.`,
+        hindi: `${isSub ? '3 - 1' : '1 + 1'} = 2, यानी 2/4 = 1/2।`
+      }),
+      visualAfter: buildVisual('compare', { num: 2, den: 4 }, { num: 1, den: 2 }, '2/4 = 1/2')
+    },
+    visual: isSub
+      ? buildVisual('compare', { num: 3, den: 4 }, { num: 1, den: 2 }, `3/4 ${opWord} 1/2`)
+      : buildVisual('compare', { num: 1, den: 3 }, { num: 1, den: 6 }, `1/3 ${opWord} 1/6`)
+  };
+}
+
+function solveProperNotMixed(frac, lang) {
+  return {
+    supported: true,
+    topic: 'convert_mixed',
+    language: lang,
+    title: localized(lang, {
+      english: `${frac.raw} is already a proper fraction`,
+      hinglish: `${frac.raw} pehle se proper fraction hai`,
+      hindi: `${frac.raw} पहले से एक उचित भिन्न (Proper Fraction) है`
+    }),
+    explanation: localized(lang, {
+      english: `${frac.raw} is less than 1 whole because the top number (${frac.num}) is not bigger than the bottom number (${frac.den}). Only improper fractions larger than 1 (like 7/4) can be converted into a mixed fraction.`,
+      hinglish: `${frac.raw}, 1 whole se chhota ya barabar hai kyunki upar wala number (${frac.num}) neeche wale (${frac.den}) se bada nahi hai. Sirf 1 se bade improper fractions (jaise 7/4) ko mixed fraction mein badal sakte hain.`,
+      hindi: `${frac.raw}, 1 पूर्ण से बड़ा नहीं है क्योंकि अंश (${frac.num}) हर (${frac.den}) से बड़ा नहीं है। केवल 1 से बड़ी विषम भिन्नों (जैसे 7/4) को मिश्र भिन्न में बदला जा सकता है।`
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 7/4 is improper (7 > 4), so 7/4 = 1 3/4. Meanwhile 3/4 stays 3/4.',
+      hinglish: 'Example: 7/4 improper hai (7 > 4), toh 7/4 = 1 3/4 banta hai. Par 3/4 ko mixed nahi likhte.',
+      hindi: 'उदाहरण: 7/4 विषम है (7 > 4), इसलिए 7/4 = 1 3/4 होता है। लेकिन 3/4 उचित भिन्न ही रहती है।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: Convert the improper fraction 7/4 to a mixed fraction (format: 1 3/4).',
+        hinglish: 'Practice: Improper fraction 7/4 ko mixed fraction mein badlo (jaise: 1 3/4).',
+        hindi: 'अभ्यास: विषम भिन्न 7/4 को मिश्र भिन्न में बदलें (जैसे: 1 3/4)।'
+      }),
+      expectedType: 'mixed',
+      expectedWhole: 1,
+      expectedNum: 3,
+      expectedDen: 4,
+      hint: localized(lang, {
+        english: 'Divide 7 by 4: whole = 1, remainder = 3, denominator = 4.',
+        hinglish: '7 ko 4 se divide karo: whole = 1, remainder = 3, denominator = 4.',
+        hindi: '7 को 4 से भाग दें: पूर्ण भाग = 1, शेष = 3, हर = 4।'
+      }),
+      visualAfter: buildVisual('single', { num: 7, den: 4 }, null, '7/4 = 1 3/4')
+    },
+    visual: buildVisual('single', { num: frac.num, den: frac.den }, null, frac.raw)
+  };
+}
+
 function outOfScopeResponse(lang) {
   return {
     supported: false,
@@ -1069,33 +1168,39 @@ export function buildFractionLesson(transcript, preferredLang = null) {
   const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bjood|\bghata|जोड़|घटा)/i.test(lower);
   const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
   const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
-  const wantsMultiply = /(\*|×|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bof\b|\bguna\b|गुणा)/i.test(lower);
+  const wantsFractionOf = /\b(?:of|ka|ki|ke)\b/i.test(lower);
   const hasFractionTerm = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
   const hasBasicsCue = /(numerator|denominator|ansh|har|अंश|हर|what is|meaning|define|explain|basics|kya hota|kya hai|ke baare|samjha|bata|क्या होता|क्या है|समझा)/i.test(lower);
   const wantsBasics = hasFractionTerm && hasBasicsCue;
 
-  if (wantsMultiply && !wantsAddSub && items.length >= 2) {
-    return solveMultiply(items[0], items[1], lang);
-  }
-
-  if (wantsMultiply && !wantsAddSub && items.length === 1) {
-    const quantity = extractWholeQuantity(lower);
-    if (quantity !== null && /\bof\b|\bka\b|\bki\b|\bke\b/i.test(lower)) {
-      return solveMultiply(items[0], null, lang, quantity);
-    }
-  }
-
   if (items.length >= 2 && wantsAddSub) {
-    const op = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower) ? '-' : '+';
-    return solveAddSubMany(items, op, lang, normalized);
+    const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
+    if (isSub && items.length === 2 && /\bsubtract\b[\s\S]*\bfrom\b/i.test(transcript)) {
+      return solveAddSub(items[1], items[0], '-', lang);
+    }
+    return solveAddSubMany(items, isSub ? '-' : '+', lang, normalized);
   }
 
   if (items.length >= 2 && wantsCompare) {
     return solveCompare(items[0], items[1], lang);
   }
 
-  if (items.length >= 1 && wantsMixed && (items[0].type === 'mixed' || items[0].num > items[0].den)) {
-    return solveMixedConversion(items[0], lang);
+  if (wantsFractionOf && !wantsAddSub && !wantsCompare && !wantsMixed && !wantsSimplify && !wantsBasics && items.length >= 2) {
+    return solveMultiply(items[0], items[1], lang);
+  }
+
+  if (wantsFractionOf && !wantsAddSub && !wantsCompare && !wantsMixed && !wantsSimplify && !wantsBasics && items.length === 1) {
+    const quantity = extractWholeQuantity(lower);
+    if (quantity !== null) {
+      return solveMultiply(items[0], null, lang, quantity);
+    }
+  }
+
+  if (items.length >= 1 && wantsMixed) {
+    if (items[0].type === 'mixed' || items[0].num > items[0].den) {
+      return solveMixedConversion(items[0], lang);
+    }
+    return solveProperNotMixed(items[0], lang);
   }
 
   if (items.length >= 1 && (wantsSimplify || (!wantsBasics && items.length === 1 && items[0].type === 'simple'))) {
@@ -1108,6 +1213,11 @@ export function buildFractionLesson(transcript, preferredLang = null) {
 
   if (wantsSimplify) {
     return solveSimplifyConcept(lang);
+  }
+
+  if (wantsAddSub) {
+    const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
+    return solveAddSubConcept(isSub, lang);
   }
 
   if (wantsCompare) {
@@ -1126,11 +1236,25 @@ export function buildFractionLesson(transcript, preferredLang = null) {
  */
 export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
   const cleaned = normalizeSpokenMath(rawAnswer).trim();
+  const bareCleaned = cleaned.replace(/[.,?!\u0964]+$/g, '').trim();
   const { items } = extractFractions(cleaned);
 
   if (practice.expectedType === 'number') {
-    const match = cleaned.match(/\d+/);
-    const val = match ? Number.parseInt(match[0], 10) : parseNumberToken(cleaned);
+    if (items.length > 0 && items[0].den !== 1) {
+      return {
+        parsed: true,
+        correct: false,
+        feedback: localized(lang, {
+          english: `You answered ${items[0].raw}, which is a fraction. Please enter a single whole number. Hint: ${practice.hint}`,
+          hinglish: `Aapne fraction ${items[0].raw} likha hai, par yahan ek whole number chahiye. Hint: ${practice.hint}`,
+          hindi: `आपने भिन्न ${items[0].raw} दिया है, लेकिन यहाँ एक पूर्ण संख्या चाहिए। संकेत: ${practice.hint}`
+        })
+      };
+    }
+    const wholeMatch = bareCleaned.match(/^\d+$/);
+    const wordVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(bareCleaned);
+    const anyMatch = wordVal !== null ? null : bareCleaned.match(/\d+/);
+    const val = wordVal !== null ? wordVal : (anyMatch ? Number.parseInt(anyMatch[0], 10) : null);
     if (val === null) {
       return {
         parsed: false,
@@ -1162,8 +1286,8 @@ export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
 
   if (items.length === 0) {
     if (practice.expectedType === 'fraction' && practice.expectedDen === 1) {
-      const wholeMatch = cleaned.match(/^\d+$/);
-      const wholeVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(cleaned);
+      const wholeMatch = bareCleaned.match(/^\d+$/);
+      const wholeVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(bareCleaned);
       if (wholeVal !== null) {
         const correct = wholeVal === practice.expectedNum;
         return {

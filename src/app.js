@@ -20,8 +20,11 @@ import {
 const caps = getSpeechCapabilities();
 
 const state = {
+  phase: 'ask', // 'ask' | 'confirm' | 'lesson'
   recognitionLang: 'en-IN',
-  activeRecognizer: null,
+  activeCapture: null,
+  captureId: 0,
+  listeningTarget: null, // null | 'question' | 'practice'
   confirmedQuestion: '',
   currentLesson: null,
   lastSpokenAudioText: '',
@@ -76,6 +79,43 @@ const els = {
   askDifferentBtn: document.getElementById('askDifferentBtn')
 };
 
+const PHASE_STEPS = { ask: 1, confirm: 2, lesson: 3 };
+
+function setPhase(nextPhase) {
+  state.phase = nextPhase;
+  els.askCard.classList.toggle('hidden', nextPhase !== 'ask');
+  els.confirmCard.classList.toggle('hidden', nextPhase !== 'confirm');
+  els.lessonCard.classList.toggle('hidden', nextPhase !== 'lesson');
+  setStepperPhase(els.flowStepper, PHASE_STEPS[nextPhase] || 1);
+
+  if (nextPhase !== 'lesson') {
+    els.stopAudioBtn.classList.add('hidden');
+  }
+
+  const activeCard = nextPhase === 'ask'
+    ? els.askCard
+    : (nextPhase === 'confirm' ? els.confirmCard : els.lessonCard);
+  animateContentEnter(activeCard);
+}
+
+function stopListening() {
+  state.captureId += 1;
+  state.listeningTarget = null;
+  if (state.activeCapture) {
+    const capture = state.activeCapture;
+    state.activeCapture = null;
+    capture.cancel();
+  }
+  els.askVoiceBtn.classList.remove('listening');
+  els.askVoiceLabel.textContent = 'Ask a question';
+  els.answerVoiceLabel.textContent = 'Answer aloud';
+}
+
+function stopAllAudio() {
+  stopSpeech();
+  els.stopAudioBtn.classList.add('hidden');
+}
+
 function initCapabilities() {
   const notes = [];
   if (!caps.sttAvailable) {
@@ -95,16 +135,20 @@ function initCapabilities() {
   }
 }
 
-function buildBarRow(label, num, den, altColor = false) {
+function buildBarRow(label, shadedNum, den, altColor = false, displayRatio = null) {
   const safeDen = Math.max(1, den);
-  const safeNum = Math.max(0, Math.min(safeDen, num));
+  const safeNum = Math.max(0, Math.min(safeDen, shadedNum));
 
   const row = document.createElement('div');
   row.className = 'visual-row';
 
   const cap = document.createElement('div');
   cap.className = 'visual-caption';
-  cap.innerHTML = `<span>${label}</span><span>${num}/${den}</span>`;
+  const leftSpan = document.createElement('span');
+  leftSpan.textContent = label;
+  const rightSpan = document.createElement('span');
+  rightSpan.textContent = displayRatio || `${shadedNum}/${den}`;
+  cap.append(leftSpan, rightSpan);
 
   const bar = document.createElement('div');
   bar.className = 'fraction-bar';
@@ -127,13 +171,29 @@ function buildBarRow(label, num, den, altColor = false) {
     filled.className = `fraction-cell ${altColor ? 'shaded-alt' : 'shaded'}`;
     const rest = document.createElement('div');
     rest.className = 'fraction-cell';
-    bar.appendChild(filled);
-    bar.appendChild(rest);
+    bar.append(filled, rest);
   }
 
-  row.appendChild(cap);
-  row.appendChild(bar);
+  row.append(cap, bar);
   return row;
+}
+
+function appendFractionVisualRow(label, num, den, altColor = false) {
+  if (num < 0) {
+    els.fractionVisual.appendChild(buildBarRow(`${label} (negative)`, 0, den, altColor, `${num}/${den}`));
+    return;
+  }
+  if (num <= den) {
+    els.fractionVisual.appendChild(buildBarRow(label, num, den, altColor));
+    return;
+  }
+  const whole = Math.floor(num / den);
+  const rem = num % den;
+  if (rem === 0) {
+    els.fractionVisual.appendChild(buildBarRow(`${label} (${whole} whole)`, den, den, altColor, `${num}/${den} = ${whole}`));
+  } else {
+    els.fractionVisual.appendChild(buildBarRow(`${label} (${whole} whole + ${rem}/${den})`, rem, den, altColor, `${num}/${den}`));
+  }
 }
 
 function renderVisual(visual) {
@@ -144,38 +204,26 @@ function renderVisual(visual) {
   }
   els.fractionVisual.classList.remove('hidden');
 
-  // Multi-fraction addition visual: one bar per term + result bar
   if (visual.kind === 'many' && Array.isArray(visual.fractions)) {
-    const altColors = [false, true, false, true, false];
     visual.fractions.forEach((f, idx) => {
-      const opLabel = idx === 0 ? '' : ` ${f.op} `;
-      const label = `${opLabel}${f.raw}`;
-      els.fractionVisual.appendChild(buildBarRow(label.trim(), f.num, f.den, altColors[idx % altColors.length]));
+      const opLabel = idx === 0 ? '' : ` ${f.op || '+'} `;
+      const label = `${opLabel}${f.raw}`.trim();
+      appendFractionVisualRow(label, f.num, f.den, idx % 2 === 1);
     });
     if (visual.result) {
       const r = visual.result;
       const resultLabel = `= ${visual.label || `${r.num}/${r.den}`}`;
-      els.fractionVisual.appendChild(buildBarRow(resultLabel, Math.min(r.num, r.den), r.den, false));
+      appendFractionVisualRow(resultLabel, r.num, r.den, false);
     }
     return;
   }
 
   const p = visual.primary;
-  if (p.num <= p.den) {
-    els.fractionVisual.appendChild(buildBarRow(visual.secondary ? 'First fraction' : 'Fraction parts', p.num, p.den, false));
-  } else {
-    const whole = Math.floor(p.num / p.den);
-    const rem = p.num % p.den;
-    if (rem === 0) {
-      els.fractionVisual.appendChild(buildBarRow(`${whole} whole(s) (${p.num}/${p.den} = ${whole})`, p.den, p.den, false));
-    } else {
-      els.fractionVisual.appendChild(buildBarRow(`Improper (${whole} whole + ${rem}/${p.den})`, rem, p.den, false));
-    }
-  }
+  appendFractionVisualRow(visual.secondary ? 'First fraction' : 'Fraction parts', p.num, p.den, false);
 
   if (visual.secondary) {
     const s = visual.secondary;
-    els.fractionVisual.appendChild(buildBarRow('Compared / simplified', s.num, s.den, true));
+    appendFractionVisualRow('Compared / simplified', s.num, s.den, true);
   }
 }
 
@@ -185,24 +233,21 @@ function speakLessonAudio(text, langMix) {
   if (!caps.ttsAvailable) {
     els.audioNotice.textContent = 'Audio output is unavailable in this browser; captions are displayed above.';
     els.audioNotice.classList.remove('hidden');
+    els.stopAudioBtn.classList.add('hidden');
     return;
   }
   els.audioNotice.classList.add('hidden');
   speakText(text, langMix, (speaking) => {
-    els.stopAudioBtn.classList.toggle('hidden', !speaking);
+    els.stopAudioBtn.classList.toggle('hidden', !speaking || state.phase !== 'lesson');
   });
 }
 
 function showConfirmationStep(transcript, confidence = null) {
-  stopSpeech();
+  stopListening();
+  stopAllAudio();
   const clarity = assessTranscriptClarity(transcript, confidence);
 
-  els.askCard.classList.add('hidden');
-  els.lessonCard.classList.add('hidden');
-  els.confirmCard.classList.remove('hidden');
-  setStepperPhase(els.flowStepper, 2);
-  animateContentEnter(els.confirmCard);
-
+  setPhase('confirm');
   els.transcriptEdit.value = transcript;
   els.confidenceTag.textContent = typeof confidence === 'number' && confidence > 0
     ? `Speech match ${Math.round(confidence * 100)}%`
@@ -227,18 +272,18 @@ function renderLesson(questionText, preferredLang = null) {
   const clean = questionText.trim();
   if (!clean) return;
 
-  stopSpeech();
+  stopListening();
+  stopAllAudio();
+  els.voiceStatus.textContent = '';
+  els.voiceStatus.classList.remove('error');
+
   const effectivePreferred = preferredLang || (state.recognitionLang === 'hi-IN' ? 'hindi' : null);
   const lesson = buildFractionLesson(clean, effectivePreferred);
   state.confirmedQuestion = clean;
   state.currentLesson = lesson;
   syncLessonLangPills(lesson.language);
 
-  els.askCard.classList.add('hidden');
-  els.confirmCard.classList.add('hidden');
-  els.lessonCard.classList.remove('hidden');
-  setStepperPhase(els.flowStepper, 3);
-  animateContentEnter(els.lessonCard);
+  setPhase('lesson');
 
   els.confirmedQuestionText.textContent = clean;
   els.lessonTitle.textContent = lesson.title;
@@ -254,7 +299,6 @@ function renderLesson(questionText, preferredLang = null) {
 
   renderVisual(lesson.visual || null);
 
-  // Out-of-scope fallback suggestions
   els.suggestionChips.innerHTML = '';
   if (!lesson.supported && Array.isArray(lesson.suggestions)) {
     els.suggestionsBlock.classList.remove('hidden');
@@ -266,14 +310,15 @@ function renderLesson(questionText, preferredLang = null) {
       btn.addEventListener('click', () => renderLesson(item));
       els.suggestionChips.appendChild(btn);
     }
+    attachMagnet(els.suggestionChips.querySelectorAll('.sample-chip'), { strength: 0.08, maxOffset: 3 });
   } else {
     els.suggestionsBlock.classList.add('hidden');
   }
 
-  // Practice block
   els.feedbackBox.classList.add('hidden');
   els.practiceVoiceConfirm.classList.add('hidden');
   els.practiceInput.value = '';
+  els.practiceSpokenEdit.value = '';
   els.practiceVoiceStatus.textContent = '';
   els.practiceVoiceStatus.classList.remove('error');
 
@@ -311,15 +356,8 @@ function checkPracticeAnswer(rawAnswer) {
 }
 
 function resetSession() {
-  stopSpeech();
-  if (state.activeRecognizer) {
-    try {
-      state.activeRecognizer.abort();
-    } catch {
-      // Ignore abort errors
-    }
-    state.activeRecognizer = null;
-  }
+  stopListening();
+  stopAllAudio();
 
   state.confirmedQuestion = '';
   state.currentLesson = null;
@@ -332,15 +370,88 @@ function resetSession() {
   els.voiceStatus.classList.remove('error');
   els.practiceVoiceStatus.textContent = '';
   els.practiceVoiceStatus.classList.remove('error');
-  els.askVoiceLabel.textContent = 'Ask a question';
-  els.askVoiceBtn.classList.remove('listening');
-  els.answerVoiceLabel.textContent = 'Answer aloud';
+  els.confirmAlert.classList.add('hidden');
+  els.practiceVoiceConfirm.classList.add('hidden');
 
-  els.confirmCard.classList.add('hidden');
-  els.lessonCard.classList.add('hidden');
-  els.askCard.classList.remove('hidden');
-  setStepperPhase(els.flowStepper, 1);
-  animateContentEnter(els.askCard);
+  setPhase('ask');
+}
+
+function startListening(target, { onResult, onError }) {
+  if (!caps.sttAvailable) return;
+  if (state.listeningTarget === target && state.activeCapture) {
+    stopListening();
+    return;
+  }
+
+  stopListening();
+  stopAllAudio();
+
+  const myCaptureId = ++state.captureId;
+  state.listeningTarget = target;
+
+  if (target === 'question') {
+    els.voiceStatus.textContent = 'Listening — ask your fraction question now';
+    els.voiceStatus.classList.remove('error');
+    els.askVoiceBtn.classList.add('listening');
+    els.askVoiceLabel.textContent = 'Listening...';
+  } else {
+    els.practiceVoiceStatus.textContent = 'Listening for your answer...';
+    els.practiceVoiceStatus.classList.remove('error');
+    els.answerVoiceLabel.textContent = 'Listening...';
+  }
+
+  state.activeCapture = startSpeechCapture({
+    lang: state.recognitionLang,
+    onResult: (payload) => {
+      if (myCaptureId !== state.captureId) return;
+      onResult(payload);
+    },
+    onError: (err) => {
+      if (myCaptureId !== state.captureId) return;
+      onError(err);
+    },
+    onEnd: () => {
+      if (myCaptureId !== state.captureId) return;
+      state.activeCapture = null;
+      state.listeningTarget = null;
+      els.askVoiceBtn.classList.remove('listening');
+      els.askVoiceLabel.textContent = 'Ask a question';
+      els.answerVoiceLabel.textContent = 'Answer aloud';
+    }
+  });
+}
+
+function beginQuestionListening() {
+  startListening('question', {
+    onResult: ({ transcript, confidence }) => {
+      els.voiceStatus.textContent = '';
+      els.voiceStatus.classList.remove('error');
+      showConfirmationStep(transcript, confidence);
+    },
+    onError: ({ message }) => {
+      els.voiceStatus.textContent = message;
+      els.voiceStatus.classList.add('error');
+      els.typeQuestionForm.classList.remove('hidden');
+      els.toggleTypeBtn.setAttribute('aria-expanded', 'true');
+    }
+  });
+}
+
+function beginPracticeListening() {
+  startListening('practice', {
+    onResult: ({ transcript }) => {
+      els.practiceVoiceStatus.textContent = '';
+      els.practiceVoiceStatus.classList.remove('error');
+      els.practiceVoiceConfirm.classList.remove('hidden');
+      els.practiceSpokenEdit.value = transcript;
+      els.practiceSpokenEdit.focus();
+    },
+    onError: ({ message }) => {
+      els.practiceVoiceStatus.textContent = message;
+      els.practiceVoiceStatus.classList.add('error');
+      els.practiceInput.focus();
+    }
+  });
 }
 
 // Event wiring
@@ -376,35 +487,6 @@ els.sampleChips.forEach((chip) => {
   });
 });
 
-function beginQuestionListening() {
-  if (!caps.sttAvailable) return;
-  stopSpeech();
-  els.voiceStatus.textContent = 'Listening — ask your fraction question now';
-  els.voiceStatus.classList.remove('error');
-  els.askVoiceBtn.classList.add('listening');
-  els.askVoiceLabel.textContent = 'Listening...';
-
-  state.activeRecognizer = startSpeechCapture({
-    lang: state.recognitionLang,
-    onResult: ({ transcript, confidence }) => {
-      els.voiceStatus.textContent = '';
-      els.voiceStatus.classList.remove('error');
-      showConfirmationStep(transcript, confidence);
-    },
-    onError: ({ message }) => {
-      els.voiceStatus.textContent = message;
-      els.voiceStatus.classList.add('error');
-      els.typeQuestionForm.classList.remove('hidden');
-      els.toggleTypeBtn.setAttribute('aria-expanded', 'true');
-    },
-    onEnd: () => {
-      els.askVoiceBtn.classList.remove('listening');
-      els.askVoiceLabel.textContent = 'Ask a question';
-      state.activeRecognizer = null;
-    }
-  });
-}
-
 els.askVoiceBtn.addEventListener('click', beginQuestionListening);
 
 els.confirmTranscriptBtn.addEventListener('click', () => {
@@ -419,10 +501,8 @@ els.confirmTranscriptBtn.addEventListener('click', () => {
 });
 
 els.rerecordBtn.addEventListener('click', () => {
-  els.confirmCard.classList.add('hidden');
-  els.askCard.classList.remove('hidden');
-  setStepperPhase(els.flowStepper, 1);
-  animateContentEnter(els.askCard);
+  stopListening();
+  setPhase('ask');
   if (caps.sttAvailable) beginQuestionListening();
 });
 
@@ -441,38 +521,7 @@ els.replayAudioBtn.addEventListener('click', () => {
   }
 });
 
-els.stopAudioBtn.addEventListener('click', () => {
-  stopSpeech();
-  els.stopAudioBtn.classList.add('hidden');
-});
-
-function beginPracticeListening() {
-  if (!caps.sttAvailable) return;
-  stopSpeech();
-  els.practiceVoiceStatus.textContent = 'Listening for your answer...';
-  els.practiceVoiceStatus.classList.remove('error');
-  els.answerVoiceLabel.textContent = 'Listening...';
-
-  state.activeRecognizer = startSpeechCapture({
-    lang: state.recognitionLang,
-    onResult: ({ transcript }) => {
-      els.practiceVoiceStatus.textContent = '';
-      els.practiceVoiceStatus.classList.remove('error');
-      els.practiceVoiceConfirm.classList.remove('hidden');
-      els.practiceSpokenEdit.value = transcript;
-      els.practiceSpokenEdit.focus();
-    },
-    onError: ({ message }) => {
-      els.practiceVoiceStatus.textContent = message;
-      els.practiceVoiceStatus.classList.add('error');
-      els.practiceInput.focus();
-    },
-    onEnd: () => {
-      els.answerVoiceLabel.textContent = 'Answer aloud';
-      state.activeRecognizer = null;
-    }
-  });
-}
+els.stopAudioBtn.addEventListener('click', stopAllAudio);
 
 els.answerVoiceBtn.addEventListener('click', beginPracticeListening);
 els.rerecordPracticeBtn.addEventListener('click', beginPracticeListening);
@@ -486,6 +535,7 @@ els.confirmPracticeVoiceBtn.addEventListener('click', () => {
 
 els.practiceForm.addEventListener('submit', (e) => {
   e.preventDefault();
+  stopListening();
   const val = els.practiceInput.value.trim();
   if (!val) return;
   checkPracticeAnswer(val);
