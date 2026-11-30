@@ -706,20 +706,20 @@ function solveMultiply(f1, f2, lang, wholeQuantity = null) {
   const expression = wholeQuantity === null
     ? `${f1.raw} × ${f2.raw}`
     : `${f1.raw} of ${wholeQuantity}`;
-  const calculation = wholeQuantity === null
-    ? `${first.num} × ${second.num} over ${first.den} × ${second.den} = ${rawNum}/${rawDen}`
+  const calculationEn = wholeQuantity === null
+    ? `(${first.num} × ${second.num}) / (${first.den} × ${second.den}) = ${rawNum}/${rawDen}`
     : `${wholeQuantity} × ${first.num}/${first.den} = ${rawNum}/${rawDen}`;
   const simplified = rawDen === answerDen ? mixedExtra : ` = ${answer}${mixedExtra}`;
   const explanation = localized(lang, {
     english: wholeQuantity === null
-      ? `To multiply fractions, multiply the top numbers and the bottom numbers: ${calculation}${simplified}.`
-      : `To find ${f1.raw} of ${wholeQuantity}, multiply: ${calculation}${simplified}. So the answer is ${answer}${mixedExtra}.`,
+      ? `To multiply fractions, multiply the top numbers and the bottom numbers: ${calculationEn}${simplified}.`
+      : `To find ${f1.raw} of ${wholeQuantity}, multiply: ${calculationEn}${simplified}. So the answer is ${answer}${mixedExtra}.`,
     hinglish: wholeQuantity === null
-      ? `Fractions multiply karne ke liye upar wale numbers aur neeche wale numbers multiply karo: ${calculation}${simplified}.`
-      : `${wholeQuantity} ka ${f1.raw} nikalne ke liye multiply karo: ${calculation}${simplified}. Jawab ${answer}${mixedExtra} hai.`,
+      ? `Fractions multiply karne ke liye upar wale numbers aur neeche wale numbers multiply karo: ${calculationEn}${simplified}.`
+      : `${wholeQuantity} ka ${f1.raw} nikalne ke liye multiply karo: ${calculationEn}${simplified}. Jawab ${answer}${mixedExtra} hai.`,
     hindi: wholeQuantity === null
-      ? `भिन्नों को गुणा करने के लिए अंशों का गुणनफल बटा हरों का गुणनफल करें: ${calculation}${simplified}।`
-      : `${wholeQuantity} का ${f1.raw} निकालने के लिए गुणा करें: ${calculation}${simplified}। उत्तर ${answer}${mixedExtra} है।`
+      ? `भिन्नों को गुणा करने के लिए अंशों का गुणनफल बटा हरों का गुणनफल करें: ${calculationEn}${simplified}।`
+      : `${wholeQuantity} का ${f1.raw} निकालने के लिए गुणा करें: ${calculationEn}${simplified}। उत्तर ${answer}${mixedExtra} है।`
   });
 
   return {
@@ -860,7 +860,7 @@ function solveDivide(f1, f2, lang) {
     }),
     practice: {
       prompt: localized(lang, {
-        english: 'Practice: What is 2/5 ÷ 1/2? (Give an improper fraction in simplest form.)',
+        english: 'Practice: What is 2/5 ÷ 1/2? (Give the fraction in simplest form.)',
         hinglish: 'Practice: 2/5 ÷ 1/2 kitna hoga? (Simplest fraction mein batao.)',
         hindi: 'अभ्यास: 2/5 ÷ 1/2 कितना होगा? (सरलतम भिन्न में बताएं।)'
       }),
@@ -1497,6 +1497,20 @@ export function buildFractionLesson(transcript, preferredLang = null) {
       return solveAddSub(items[1], items[0], '-', lang);
     }
     return solveAddSubMany(items, isSub ? '-' : '+', lang, normalized);
+  }
+
+  if (items.length === 1 && wantsAddSub && wholes.length >= 1) {
+    const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
+    const w = wholes[0];
+    const wholeItem = { type: 'whole', num: w.value, den: 1, raw: String(w.value) };
+    if (isSub && /\bsubtract\b[\s\S]*\bfrom\b/i.test(transcript)) {
+      return w.index > items[0].index
+        ? solveAddSub(wholeItem, items[0], '-', lang)
+        : solveAddSub(items[0], wholeItem, '-', lang);
+    }
+    return w.index < items[0].index
+      ? solveAddSub(wholeItem, items[0], isSub ? '-' : '+', lang)
+      : solveAddSub(items[0], wholeItem, isSub ? '-' : '+', lang);
   }
 
   if (items.length >= 2 && wantsCompare && !wantsMultiply) {

@@ -330,3 +330,124 @@ test('accepts spoken whole numbers with trailing punctuation in practice answers
   assert.equal(badFraction.correct, false);
   assert.match(badFraction.feedback, /2\/5/);
 });
+
+test('handles fraction addition across same/unlike denominators, mixed, whole+fraction, and Hindi', () => {
+  const same = buildFractionLesson('1/4 + 2/4');
+  assert.equal(same.topic, 'add_sub');
+  assert.match(same.explanation, /3\/4/);
+  assert.equal(evaluatePracticeAnswer('1/2', same.practice, 'english').correct, true);
+
+  const unlike = buildFractionLesson('2/3 + 3/5');
+  assert.equal(unlike.topic, 'add_sub');
+  assert.match(unlike.explanation, /19\/15/);
+
+  const mixedAdd = buildFractionLesson('1 1/2 + 2 3/4');
+  assert.equal(mixedAdd.topic, 'add_sub');
+  assert.match(mixedAdd.explanation, /17\/4/);
+
+  const wholePlusFrac = buildFractionLesson('2 + 1/3');
+  assert.equal(wholePlusFrac.topic, 'add_sub');
+  assert.match(wholePlusFrac.explanation, /7\/3/);
+
+  const hindiAdd = buildFractionLesson('3/4 और 1/8 जोड़ो');
+  assert.equal(hindiAdd.language, 'hindi');
+  assert.equal(hindiAdd.topic, 'add_sub');
+  assert.match(hindiAdd.explanation, /7\/8/);
+
+  const threeTerm = buildFractionLesson('1/2 + 1/3 + 1/6');
+  assert.equal(threeTerm.topic, 'add_sub');
+  assert.match(threeTerm.explanation, /6\/6 = 1\/1/);
+});
+
+test('handles fraction subtraction across same/unlike denominators, mixed, whole-fraction, and order', () => {
+  const same = buildFractionLesson('3/4 - 1/4');
+  assert.equal(same.topic, 'add_sub');
+  assert.match(same.explanation, /2\/4 = 1\/2/);
+  assert.equal(evaluatePracticeAnswer('1/2', same.practice, 'english').correct, true);
+
+  const unlike = buildFractionLesson('5/6 - 1/4');
+  assert.equal(unlike.topic, 'add_sub');
+  assert.match(unlike.explanation, /7\/12/);
+
+  const mixedSub = buildFractionLesson('2 1/2 - 1 3/4');
+  assert.equal(mixedSub.topic, 'add_sub');
+  assert.match(mixedSub.explanation, /3\/4/);
+
+  const zeroSub = buildFractionLesson('3/4 - 3/4');
+  assert.equal(zeroSub.topic, 'add_sub');
+  assert.match(zeroSub.explanation, /0\/4 = 0\/1/);
+
+  const wholeMinusFrac = buildFractionLesson('1 - 2/5');
+  assert.equal(wholeMinusFrac.topic, 'add_sub');
+  assert.match(wholeMinusFrac.explanation, /3\/5/);
+
+  const hindiSub = buildFractionLesson('3/4 में से 1/2 घटाओ');
+  assert.equal(hindiSub.language, 'hindi');
+  assert.equal(hindiSub.topic, 'add_sub');
+  assert.match(hindiSub.explanation, /1\/4/);
+
+  const mixedOps = buildFractionLesson('1/2 + 1/3 - 1/6');
+  assert.equal(mixedOps.topic, 'add_sub');
+  assert.match(mixedOps.explanation, /4\/6 = 2\/3/);
+});
+
+test('handles fraction multiplication across proper, mixed, whole, and Hindi problems', () => {
+  const byMul = buildFractionLesson('Multiply 2/3 by 3/4');
+  assert.equal(byMul.topic, 'multiply');
+  assert.match(byMul.explanation, /6\/12 = 1\/2/);
+  assert.equal(evaluatePracticeAnswer('3/8', byMul.practice, 'english').correct, true);
+
+  const starMul = buildFractionLesson('2/3 * 4/5');
+  assert.equal(starMul.topic, 'multiply');
+  assert.match(starMul.explanation, /8\/15/);
+
+  const mixedMul = buildFractionLesson('2 1/2 × 1 1/3');
+  assert.equal(mixedMul.topic, 'multiply');
+  assert.match(mixedMul.explanation, /10\/3/);
+
+  const wholeMulLeft = buildFractionLesson('7 × 3/5');
+  assert.equal(wholeMulLeft.topic, 'multiply');
+  assert.match(wholeMulLeft.explanation, /21\/5/);
+
+  const wholeMulRight = buildFractionLesson('2/5 × 15');
+  assert.equal(wholeMulRight.topic, 'multiply');
+  assert.match(wholeMulRight.explanation, /6/);
+
+  const hindiMul = buildFractionLesson('3/4 और 2/5 का गुणा करें');
+  assert.equal(hindiMul.language, 'hindi');
+  assert.equal(hindiMul.topic, 'multiply');
+  assert.match(hindiMul.explanation, /3\/10/);
+});
+
+test('handles fraction division across whole/mixed/proper, Hindi order, zero guard, and concepts', () => {
+  const fracDiv = buildFractionLesson('3/4 ÷ 1/2');
+  assert.equal(fracDiv.topic, 'divide');
+  assert.match(fracDiv.explanation, /3\/2 = 1 1\/2/);
+  assert.equal(evaluatePracticeAnswer('4/5', fracDiv.practice, 'english').correct, true);
+
+  const wholeDiv = buildFractionLesson('Divide 12 by 3/4');
+  assert.equal(wholeDiv.topic, 'divide');
+  assert.match(wholeDiv.explanation, /16/);
+
+  const hindiWholeDiv = buildFractionLesson('12 को 3/4 से भाग दें');
+  assert.equal(hindiWholeDiv.language, 'hindi');
+  assert.equal(hindiWholeDiv.topic, 'divide');
+  assert.match(hindiWholeDiv.explanation, /16/);
+
+  const hindiFracDivWhole = buildFractionLesson('3/4 को 2 से भाग दें');
+  assert.equal(hindiFracDivWhole.topic, 'divide');
+  assert.match(hindiFracDivWhole.explanation, /3\/8/);
+
+  const divByZero = buildFractionLesson('3/4 ÷ 0');
+  assert.equal(divByZero.supported, true);
+  assert.equal(divByZero.topic, 'basics');
+  assert.match(divByZero.title, /zero/i);
+
+  const wholeByMixed = buildFractionLesson('5 ÷ 3 4/7');
+  assert.equal(wholeByMixed.topic, 'divide');
+  assert.match(wholeByMixed.explanation, /7\/5 = 1 2\/5/);
+
+  const divConcept = buildFractionLesson('How do you divide fractions?');
+  assert.equal(divConcept.supported, true);
+  assert.equal(divConcept.topic, 'divide');
+});
