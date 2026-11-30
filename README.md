@@ -14,7 +14,10 @@ Open `http://localhost:3000`.
 
 ## Hosted website
 
-GitHub Pages publishes the app at <https://tripathiswastik.github.io/classroom-saathi/> after the deployment workflow succeeds. The website uses browser speech recognition and synthesis, so allow microphone access. If voice recognition is unavailable, use the typed question option.
+GitHub Pages publishes the app at <https://tripathiswastik.github.io/classroom-saathi/> after the deployment workflow succeeds.
+
+- **Microphone privacy**: Classroom Saathi stores no login, student data, or history, and **Clear & exit** erases session memory. However, browsers implement the Web Speech API differently—many send spoken audio to an online speech-recognition service for transcription. A pre-recording notice is displayed before the microphone starts, and typing works completely offline with zero audio transmission.
+- **Hinglish voice testing**: The `Hinglish / English` speech option uses the `en-IN` locale. Real-world code-switching between Hindi and English and regional accents varies across browsers and devices, so verify Hinglish speech capture on target classroom phones/laptops and rely on the mandatory **Check what I heard** confirmation editor when words are misheard.
 
 ## Quick start (Node.js)
 

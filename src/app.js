@@ -255,7 +255,7 @@ function showConfirmationStep(transcript, confidence = null) {
   els.transcriptEdit.value = transcript;
   els.confidenceTag.textContent = typeof confidence === 'number' && confidence > 0
     ? `Speech match ${Math.round(confidence * 100)}%`
-    : 'Voice transcript';
+    : (state.recognitionLang === 'en-IN' ? 'Hinglish / English — check words' : 'Voice transcript');
 
   if (clarity.needsExtraCheck) {
     els.confirmAlert.textContent = 'Check the numbers and words carefully before I answer.';
@@ -274,7 +274,7 @@ function syncLessonLangPills(langMix) {
   if (toggleGroup) syncSegmentedGlider(toggleGroup);
 }
 
-function renderLesson(questionText, preferredLang = null) {
+function renderLesson(questionText, preferredLang = null, { focusLesson = true } = {}) {
   const clean = questionText.trim();
   if (!clean) return;
 
@@ -337,6 +337,10 @@ function renderLesson(questionText, preferredLang = null) {
     els.practiceBlock.classList.add('hidden');
     speakLessonAudio(lesson.explanation, lesson.language);
   }
+
+  if (focusLesson) {
+    els.lessonTitle.focus();
+  }
 }
 
 function checkPracticeAnswer(rawAnswer) {
@@ -380,6 +384,11 @@ function resetSession() {
   els.practiceVoiceConfirm.classList.add('hidden');
 
   setPhase('ask');
+  if (!els.askVoiceBtn.disabled) {
+    els.askVoiceBtn.focus();
+  } else {
+    els.questionInput.focus();
+  }
 }
 
 function startListening(target, { onResult, onError }) {
@@ -520,7 +529,7 @@ els.lessonLangPills.forEach((pill) => {
   pill.addEventListener('click', () => {
     const chosen = pill.dataset.explainLang;
     if (state.confirmedQuestion && chosen) {
-      renderLesson(state.confirmedQuestion, chosen);
+      renderLesson(state.confirmedQuestion, chosen, { focusLesson: false });
     }
   });
 });
@@ -541,6 +550,7 @@ els.confirmPracticeVoiceBtn.addEventListener('click', () => {
   if (!val) return;
   els.practiceVoiceConfirm.classList.add('hidden');
   checkPracticeAnswer(val);
+  els.feedbackBox.focus();
 });
 
 els.practiceForm.addEventListener('submit', (e) => {

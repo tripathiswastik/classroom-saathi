@@ -59,7 +59,7 @@
       </p>
 
       <div class="voice-stage ms-stagger">
-        <button type="button" id="askVoiceBtn" class="btn-primary btn-hero rb-star-btn">
+        <button type="button" id="askVoiceBtn" class="btn-primary btn-hero rb-star-btn" aria-describedby="voicePrivacyNotice">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
             <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
@@ -68,6 +68,9 @@
           <span id="askVoiceLabel">Ask a question</span>
           <span class="voice-eq" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
+        <p id="voicePrivacyNotice" class="meta-note">
+          Before recording: some browsers send microphone audio to an online speech-recognition service. Hinglish (en-IN) transcription varies by browser and accent, so you can edit every word before I answer—or type below without audio.
+        </p>
         <p id="voiceStatus" class="status-line" role="status" aria-live="polite"></p>
       </div>
 
@@ -116,7 +119,7 @@
       </div>
 
       <div class="lesson-header ms-stagger">
-        <h2 id="lessonTitle"></h2>
+        <h2 id="lessonTitle" tabindex="-1"></h2>
         <div class="audio-controls">
           <button type="button" id="replayAudioBtn" class="btn-secondary btn-compact">Replay audio</button>
           <button type="button" id="stopAudioBtn" class="btn-quiet btn-compact hidden">Stop</button>
@@ -178,7 +181,7 @@
         </form>
         <p id="practiceVoiceStatus" class="status-line" role="status" aria-live="polite"></p>
 
-        <div id="feedbackBox" class="feedback-box hidden" role="status" aria-live="polite">
+        <div id="feedbackBox" class="feedback-box hidden" tabindex="-1" role="status" aria-live="polite">
           <p id="feedbackText"></p>
           <div class="action-row">
             <button type="button" id="newQuestionBtn" class="btn-primary btn-compact">Ask another question</button>
@@ -192,7 +195,7 @@
     </section>
 
     <footer class="privacy-note">
-      No login or personal data is saved. Tapping Clear &amp; exit erases this session from memory.
+      Classroom Saathi saves no login or history, and Clear &amp; exit erases this session from memory. Some browsers send microphone speech to an online recognition service—use typing if you prefer to keep everything on-device.
     </footer>
   </main>
 
