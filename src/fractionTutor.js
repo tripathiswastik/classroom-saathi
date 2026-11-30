@@ -1056,13 +1056,13 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return solveZeroDenominator(lang);
   }
 
-  if (hasChainedOrAmbiguousMath(normalized) || (items.length === 0 && hasUnparsedNumberRun(normalized))) {
-    return ambiguousFractionResponse(transcript, lang);
-  }
-
   const hasUnsupportedTopic = /(\*|×|÷|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\bdivision\b|\bbhag\b|\breciprocal\b|\bdecimal\b|\bpercent|\bpercentage\b|\bpratishat\b|\bnumber line\b|\bratio\b|\balgebra\b|गुणा|भाग|दशमलव|प्रतिशत)/i.test(lower);
   if (hasUnsupportedTopic || (items.length >= 2 && /\bdivide\b/i.test(lower))) {
     return outOfScopeResponse(lang);
+  }
+
+  if (hasChainedOrAmbiguousMath(normalized) || (items.length === 0 && hasUnparsedNumberRun(normalized))) {
+    return ambiguousFractionResponse(transcript, lang);
   }
 
   const wantsMixed = /(\bmix\b|mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
