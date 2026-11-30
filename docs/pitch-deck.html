@@ -143,6 +143,12 @@
       border-color: rgba(12, 124, 89, 0.28);
     }
 
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
     .badge-row {
       display: flex;
       gap: 8px;
@@ -399,11 +405,109 @@
 </head>
 <body>
 
-  <!-- Slide 1: Cover & The Hook (Visual Pipeline) -->
+  <!-- Slide 1: Introduction (About, Idea Name, Competition Logo, Examples) -->
   <section class="slide">
     <div class="slide-top">
-      <span class="kicker">Classroom Saathi · Inclusive EdTech</span>
-      <span class="slide-num">1 / 8</span>
+      <span class="kicker">Introduction · Hackathon Entry</span>
+      <span class="slide-num">1 / 10</span>
+    </div>
+
+    <div style="margin: auto 0; display: flex; flex-direction: column; gap: 14px;">
+      <!-- Top Row: Idea Name + Logo Mark & Competition Emblem -->
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 20px;">
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <!-- Custom Inline SVG Idea Logo -->
+          <div style="width: 68px; height: 68px; border-radius: 16px; background: linear-gradient(135deg, #0c7c59 0%, #084c37 100%); display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 16px rgba(12, 124, 89, 0.22); flex-shrink: 0;">
+            <svg width="38" height="38" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect x="14" y="4" width="10" height="16" rx="5" stroke="#ffffff" stroke-width="2.5"/>
+              <path d="M9 15C9 20.5228 13.4772 25 19 25C24.5228 25 29 20.5228 29 15" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              <path d="M19 25V29" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"/>
+              <rect x="7" y="31" width="17" height="4" rx="2" fill="#bbf7d0"/>
+              <rect x="25" y="31" width="6" height="4" rx="2" fill="rgba(255,255,255,0.45)"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size: 12px; font-weight: 750; color: var(--accent-primary); text-transform: uppercase; letter-spacing: 0.08em;">Idea Name</div>
+            <h1 style="font-size: 46px; line-height: 1.05;">Classroom Saathi</h1>
+            <div style="font-size: 16px; color: var(--ink-secondary); font-weight: 500; margin-top: 2px;">
+              Voice-First Fractions Tutor · Classes 6–8 (Hindi · English · Hinglish)
+            </div>
+          </div>
+        </div>
+
+        <!-- Competition Logo / Track Card -->
+        <div class="card" style="flex-direction: row; align-items: center; gap: 14px; padding: 12px 18px; border: 1.5px dashed rgba(12, 124, 89, 0.45); background: #ffffff; flex-shrink: 0;">
+          <div style="width: 50px; height: 50px; border-radius: 12px; background: #fef3c7; border: 1px solid rgba(180, 83, 9, 0.25); display: flex; align-items: center; justify-content: center;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+              <path d="M4 22h16"/>
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-size: 11px; font-weight: 750; color: var(--accent-warn); text-transform: uppercase; letter-spacing: 0.06em;">Competition Logo / Track</div>
+            <div style="font-size: 14.5px; font-weight: 750; color: var(--ink-primary);">EdTech &amp; Inclusive AI Hackathon</div>
+            <div style="font-size: 12px; color: var(--ink-muted);">Presenter: Swastik Tripathi</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- About Card -->
+      <div class="card card-tint" style="padding: 14px 20px;">
+        <div style="font-size: 11.5px; font-weight: 750; color: var(--accent-dark); text-transform: uppercase; letter-spacing: 0.06em;">About the Project</div>
+        <p style="font-size: 16px; color: var(--ink-primary); font-weight: 500; line-height: 1.45;">
+          Classroom Saathi helps middle-school students who hesitate to ask questions in class or struggle to type math on phones. Students speak a fraction question in <strong>Hindi, English, or Hinglish</strong>, confirm what was heard, and receive a deterministic spoken explanation, a proportional fraction bar, and one immediate practice drill—with <strong>zero paid APIs</strong> and <strong>zero tracking</strong>.
+        </p>
+      </div>
+
+      <!-- Spoken Query Examples Row -->
+      <div>
+        <div style="font-size: 11.5px; font-weight: 750; color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px;">
+          Live Voice Input → Output Examples
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;">
+          <div class="flow-node" style="border-top: 3px solid var(--accent-primary);">
+            <div class="node-tag" style="color: var(--accent-primary);">Example 1 · Hinglish</div>
+            <div class="node-title">“Yeh fraction 6/8 simplify kaise karun?”</div>
+            <div class="node-desc">➔ Spoken Hinglish steps + <code>6/8 = 3/4</code> bar visual + practice check.</div>
+          </div>
+
+          <div class="flow-node" style="border-top: 3px solid var(--accent-warn);">
+            <div class="node-tag" style="color: var(--accent-warn);">Example 2 · Spoken Hindi</div>
+            <div class="node-title">“Ek bata teen plus do bata paanch?”</div>
+            <div class="node-desc">➔ Parses spoken Hindi phrasing <code>1/3 + 2/5</code> ➔ LCM steps ➔ <code>11/15</code>.</div>
+          </div>
+
+          <div class="flow-node" style="border-top: 3px solid var(--accent-blue);">
+            <div class="node-tag" style="color: var(--accent-blue);">Example 3 · English Word Problem</div>
+            <div class="node-title">“What is 1/3 of 3/4?”</div>
+            <div class="node-desc">➔ Stepped area-grid fraction diagram ➔ <code>1/4</code> + interactive drill.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="badge-row">
+        <span class="badge">👤 Author: Swastik Tripathi</span>
+        <span class="badge">🧪 32 / 32 Unit Tests Passing</span>
+        <span class="badge">🐳 Docker + GitHub Pages Ready</span>
+        <span class="badge">📄 MIT Open Source</span>
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>Classroom Saathi · Introduction</span>
+      <span>tripathiswastik.github.io/classroom-saathi</span>
+    </div>
+  </section>
+
+  <!-- Slide 2: Cover & The Hook (Visual Pipeline) -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="kicker">The Hook · Classroom Saathi</span>
+      <span class="slide-num">2 / 10</span>
     </div>
     <div style="margin: auto 0; display: flex; flex-direction: column; gap: 14px;">
       <div style="width: 50px; height: 5px; background-color: var(--accent-primary); border-radius: 3px;"></div>
@@ -460,11 +564,11 @@
     </div>
   </section>
 
-  <!-- Slide 2: The Problem — Failure Funnel Diagram -->
+  <!-- Slide 3: The Problem — Failure Funnel Diagram -->
   <section class="slide">
     <div class="slide-top">
       <span class="kicker">Problem Analysis</span>
-      <span class="slide-num">2 / 8</span>
+      <span class="slide-num">3 / 10</span>
     </div>
     <div>
       <h2>Where the traditional classroom and generic tools break down</h2>
@@ -532,11 +636,11 @@
     </div>
   </section>
 
-  <!-- Slide 3: The Solution — Closed-Loop Pedagogy Diagram -->
+  <!-- Slide 4: The Solution — Closed-Loop Pedagogy Diagram -->
   <section class="slide">
     <div class="slide-top">
       <span class="kicker">System Architecture</span>
-      <span class="slide-num">3 / 8</span>
+      <span class="slide-num">4 / 10</span>
     </div>
     <div>
       <h2>Closed-loop deterministic pedagogy with an anti-hallucination guard</h2>
@@ -591,11 +695,11 @@
     </div>
   </section>
 
-  <!-- Slide 4: Product Walkthrough — 3 Screen Mockup Flow -->
+  <!-- Slide 5: Product Walkthrough — 3 Screen Mockup Flow -->
   <section class="slide">
     <div class="slide-top">
       <span class="kicker">Product Walkthrough</span>
-      <span class="slide-num">4 / 8</span>
+      <span class="slide-num">5 / 10</span>
     </div>
     <div>
       <h2>Screen-by-screen walkthrough: 60 seconds from question to mastery</h2>
@@ -692,11 +796,11 @@
     </div>
   </section>
 
-  <!-- Slide 5: Market Opportunity — Concentric Donut & Funnel Chart -->
+  <!-- Slide 6: Market Opportunity — Concentric Donut & Funnel Chart -->
   <section class="slide">
     <div class="slide-top">
       <span class="kicker">Market Sizing &amp; Demand</span>
-      <span class="slide-num">5 / 8</span>
+      <span class="slide-num">6 / 10</span>
     </div>
     <div>
       <h2>63.5 Million middle-school students: The scale of Upper Primary in India</h2>
@@ -779,11 +883,11 @@
     </div>
   </section>
 
-  <!-- Slide 6: Competition — Full-Bleed 2×2 Matrix Diagram -->
+  <!-- Slide 7: Competition — Full-Bleed 2×2 Matrix Diagram -->
   <section class="slide">
     <div class="slide-top">
       <span class="kicker">Competitive Matrix</span>
-      <span class="slide-num">6 / 8</span>
+      <span class="slide-num">7 / 10</span>
     </div>
     <div>
       <h2>Competitive landscape: The only voice-first deterministic math tutor</h2>
@@ -858,11 +962,11 @@
     </div>
   </section>
 
-  <!-- Slide 7: Technical Architecture — Multi-Tier System Diagram -->
+  <!-- Slide 8: Technical Architecture — Multi-Tier System Diagram -->
   <section class="slide">
     <div class="slide-top">
       <span class="kicker">Technical Architecture</span>
-      <span class="slide-num">7 / 8</span>
+      <span class="slide-num">8 / 10</span>
     </div>
     <div>
       <h2>High-reliability architecture: 100% client-side execution</h2>
@@ -928,18 +1032,18 @@
     </div>
   </section>
 
-  <!-- Slide 8: Pilot Milestones, Roadmap & Team (Visual Gauges & Pipeline) -->
+  <!-- Slide 9: Pilot Milestones & Roadmap (Visual Gauges & Pipeline) -->
   <section class="slide">
     <div class="slide-top">
       <span class="kicker">Pilot Milestones &amp; Roadmap</span>
-      <span class="slide-num">8 / 8</span>
+      <span class="slide-num">9 / 10</span>
     </div>
     <div>
       <h2>Validation roadmap: 100 students first, then curriculum expansion</h2>
       <p class="lead">Proving measurable learning gains on fractions before expanding across Upper Primary math.</p>
 
       <!-- Roadmap Timeline Diagram -->
-      <div class="flow-row" style="margin: 10px 0;">
+      <div class="flow-row" style="margin: 14px 0;">
         <div class="flow-node hero-node" style="border-top: 4px solid var(--accent-primary);">
           <div class="node-tag" style="color: var(--accent-primary);">Phase 1 · Weeks 1–2</div>
           <div class="node-title">Lab Usability Test</div>
@@ -963,52 +1067,123 @@
         </div>
       </div>
 
-      <!-- Pilot Evaluation KPI Gauges -->
-      <div style="display: grid; grid-template-columns: repeat(3, 1fr) 1.2fr; gap: 14px; margin-top: 10px;">
+      <!-- Pilot Evaluation KPI Gauges with Bar Charts -->
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 14px;">
         
         <!-- KPI 1 -->
-        <div class="card card-tint" style="text-align: center; justify-content: center;">
-          <span class="node-tag" style="color: var(--accent-dark);">Target Success Rate</span>
-          <div style="font-size: 32px; font-weight: 850; color: var(--accent-primary);">≥ 70%</div>
-          <div style="font-size: 12px; color: var(--ink-secondary);">Students complete lesson &amp; pass practice drill</div>
+        <div class="card card-tint" style="padding: 16px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span class="node-tag" style="color: var(--accent-dark);">Practice Success Target</span>
+            <span style="font-size: 28px; font-weight: 850; color: var(--accent-primary);">≥ 70%</span>
+          </div>
+          <div class="bar-track" style="height: 10px; margin: 4px 0;">
+            <div class="bar-fill" style="width: 70%;"></div>
+          </div>
+          <div style="font-size: 12.5px; color: var(--ink-secondary);">70+ of 100 students complete a voice session and answer the practice drill correctly.</div>
         </div>
 
         <!-- KPI 2 -->
-        <div class="card" style="text-align: center; justify-content: center;">
-          <span class="node-tag">Transcript Stability</span>
-          <div style="font-size: 32px; font-weight: 850; color: var(--ink-primary);">&lt; 10%</div>
-          <div style="font-size: 12px; color: var(--ink-muted);">Re-record rate in classroom background noise</div>
+        <div class="card" style="padding: 16px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span class="node-tag">Transcript Re-record Cap</span>
+            <span style="font-size: 28px; font-weight: 850; color: var(--accent-warn);">&lt; 10%</span>
+          </div>
+          <div class="bar-track" style="height: 10px; margin: 4px 0;">
+            <div class="bar-fill" style="width: 10%; background-color: var(--accent-warn);"></div>
+          </div>
+          <div style="font-size: 12.5px; color: var(--ink-secondary);">Maximum allowed re-record rate across ambient classroom noise &amp; regional accents.</div>
         </div>
 
         <!-- KPI 3 -->
-        <div class="card" style="text-align: center; justify-content: center;">
-          <span class="node-tag">Math Correctness</span>
-          <div style="font-size: 32px; font-weight: 850; color: var(--accent-primary);">100%</div>
-          <div style="font-size: 12px; color: var(--ink-secondary);">Zero hallucinated math steps across all tests</div>
-        </div>
-
-        <!-- Author & Links Card -->
-        <div class="card" style="justify-content: center; padding: 10px 14px; background: #ffffff;">
-          <div style="font-size: 13.5px; font-weight: 750; color: var(--ink-primary);">Swastik Tripathi</div>
-          <div style="font-size: 11.5px; color: var(--ink-secondary);">Full-Stack &amp; Applied AI Engineer</div>
-          <div style="font-size: 11.5px; margin-top: 4px; display: flex; flex-direction: column; gap: 2px;">
-            <div>🔗 <a href="https://tripathiswastik.github.io/classroom-saathi/" target="_blank">tripathiswastik.github.io/classroom-saathi/</a></div>
-            <div>💻 <a href="https://github.com/tripathiswastik/classroom-saathi" target="_blank">github.com/tripathiswastik/classroom-saathi</a></div>
-            <div>💼 <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank">linkedin.com/in/swastik-tripathi-52333511a/</a></div>
+        <div class="card" style="padding: 16px 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span class="node-tag">Deterministic Math Accuracy</span>
+            <span style="font-size: 28px; font-weight: 850; color: var(--accent-primary);">100%</span>
           </div>
+          <div class="bar-track" style="height: 10px; margin: 4px 0;">
+            <div class="bar-fill" style="width: 100%;"></div>
+          </div>
+          <div style="font-size: 12.5px; color: var(--ink-secondary);">Zero hallucinated steps across supported fractions; out-of-scope queries refused honestly.</div>
         </div>
 
-      </div>
-
-      <div style="margin-top: 10px; text-align: center; padding: 8px; background: #eaf4f1; border-radius: 6px;">
-        <strong style="font-size: 15px; color: var(--accent-dark);">
-          “Math confidence shouldn't depend on typing speed or English fluency.”
-        </strong>
       </div>
     </div>
     <div class="slide-foot">
       <span>Classroom Saathi · Fractions Prototype</span>
-      <span>Thank you · Open for Questions</span>
+      <span>Pilot Targets &amp; Growth Roadmap</span>
+    </div>
+  </section>
+
+  <!-- Slide 10: Thank You & Q&A -->
+  <section class="slide">
+    <div class="slide-top">
+      <span class="kicker">Closing · Q&amp;A</span>
+      <span class="slide-num">10 / 10</span>
+    </div>
+
+    <div style="margin: auto 0; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px;">
+      <!-- Brand Logo Lockup -->
+      <div style="display: inline-flex; align-items: center; gap: 12px; background: var(--bg-card-tint); border: 1.5px solid rgba(12, 124, 89, 0.28); padding: 8px 18px; border-radius: 999px;">
+        <svg width="24" height="24" viewBox="0 0 38 38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect x="14" y="4" width="10" height="16" rx="5" stroke="#0c7c59" stroke-width="3"/>
+          <path d="M9 15C9 20.5228 13.4772 25 19 25C24.5228 25 29 20.5228 29 15" stroke="#0c7c59" stroke-width="3" stroke-linecap="round"/>
+          <path d="M19 25V29" stroke="#0c7c59" stroke-width="3" stroke-linecap="round"/>
+          <rect x="7" y="31" width="17" height="4" rx="2" fill="#0c7c59"/>
+          <rect x="25" y="31" width="6" height="4" rx="2" fill="rgba(12,124,89,0.35)"/>
+        </svg>
+        <span style="font-size: 14px; font-weight: 750; color: var(--accent-dark); letter-spacing: 0.03em;">Classroom Saathi</span>
+      </div>
+
+      <h1 style="font-size: 56px; letter-spacing: -0.03em; color: var(--ink-primary);">Thank You!</h1>
+
+      <p class="lead" style="max-width: 8.2in; font-size: 20px; color: var(--accent-dark); font-weight: 600;">
+        “Math confidence shouldn't depend on typing speed or English fluency.”
+      </p>
+
+      <!-- 3-Card Action & Contact Strip -->
+      <div class="grid-3" style="width: 100%; text-align: left; margin-top: 8px;">
+        <div class="card card-tint" style="padding: 18px 20px;">
+          <div class="node-tag" style="color: var(--accent-dark);">Live Prototype</div>
+          <div style="font-size: 16px; font-weight: 750; color: var(--ink-primary);">Try It in Your Browser</div>
+          <div style="font-size: 13.5px; color: var(--ink-secondary); margin-top: 2px;">
+            🔗 <a href="https://tripathiswastik.github.io/classroom-saathi/" target="_blank" style="color: var(--accent-primary); font-weight: 650; text-decoration: none;">tripathiswastik.github.io/classroom-saathi/</a>
+          </div>
+          <div style="font-size: 12px; color: var(--ink-muted); margin-top: auto; background: #ffffff; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-card);">
+            <code>docker compose up --build</code> (Port 3000)
+          </div>
+        </div>
+
+        <div class="card" style="padding: 18px 20px;">
+          <div class="node-tag">Open Source &amp; Verified</div>
+          <div style="font-size: 16px; font-weight: 750; color: var(--ink-primary);">GitHub Repository</div>
+          <div style="font-size: 13.5px; color: var(--ink-secondary); margin-top: 2px;">
+            💻 <a href="https://github.com/tripathiswastik/classroom-saathi" target="_blank" style="color: var(--accent-primary); font-weight: 650; text-decoration: none;">github.com/tripathiswastik/classroom-saathi</a>
+          </div>
+          <div style="font-size: 12px; color: var(--ink-muted); margin-top: auto;">
+            32/32 tests passing · Zero npm dependencies · MIT License
+          </div>
+        </div>
+
+        <div class="card" style="padding: 18px 20px;">
+          <div class="node-tag">Presenter &amp; Author</div>
+          <div style="font-size: 16px; font-weight: 750; color: var(--ink-primary);">Swastik Tripathi</div>
+          <div style="font-size: 13.5px; color: var(--ink-secondary); margin-top: 2px;">
+            💼 <a href="https://www.linkedin.com/in/swastik-tripathi-52333511a/" target="_blank" style="color: var(--accent-primary); font-weight: 650; text-decoration: none;">linkedin.com/in/swastik-tripathi-52333511a/</a>
+          </div>
+          <div style="font-size: 12px; color: var(--ink-muted); margin-top: auto;">
+            Full-Stack &amp; Applied AI Engineer
+          </div>
+        </div>
+      </div>
+
+      <div class="badge" style="padding: 7px 18px; font-size: 13.5px; background: var(--accent-primary); color: #ffffff;">
+        🎙️ Ready for Live Demo &amp; Questions
+      </div>
+    </div>
+
+    <div class="slide-foot">
+      <span>Classroom Saathi · Inclusive EdTech Prototype</span>
+      <span>Thank You · Swastik Tripathi</span>
     </div>
   </section>
 
