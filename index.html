@@ -30,7 +30,7 @@
 
     <section id="capabilityBanner" class="notice notice-info hidden" role="status" aria-live="polite"></section>
 
-    <!-- React Bits Stepper: clear 3-step student flow -->
+    <!-- 3-step student flow -->
     <nav id="flowStepper" class="rb-stepper" aria-label="Lesson progress">
       <div class="rb-step is-active" data-step="1" aria-current="step">
         <span class="rb-step-dot" aria-hidden="true">1</span>
@@ -49,7 +49,7 @@
     </nav>
 
     <!-- Step 1: Ask a question -->
-    <section id="askCard" class="card spotlight-card">
+    <section id="askCard" class="card">
       <div class="card-head ms-stagger">
         <h2>Ask one fraction question</h2>
         <div class="lang-toggle" role="group" aria-label="Speech recognition language">
@@ -65,7 +65,7 @@
       </p>
 
       <div class="voice-stage ms-stagger">
-        <button type="button" id="askVoiceBtn" class="btn-primary btn-hero rb-star-btn"
+        <button type="button" id="askVoiceBtn" class="btn-primary btn-hero"
           aria-describedby="voicePrivacyNotice">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -117,7 +117,7 @@
     </section>
 
     <!-- Step 2: Mandatory transcript confirmation -->
-    <section id="confirmCard" class="card spotlight-card hidden" aria-live="polite">
+    <section id="confirmCard" class="card hidden" aria-live="polite">
       <div class="card-head">
         <h2>Check what I heard</h2>
         <span id="confidenceTag" class="meta-label"></span>
@@ -132,7 +132,7 @@
     </section>
 
     <!-- Step 3: Spoken + captioned lesson + visual bar + practice -->
-    <section id="lessonCard" class="card spotlight-card hidden" aria-live="polite">
+    <section id="lessonCard" class="card hidden" aria-live="polite">
       <div class="asked-strip ms-stagger">
         <span class="meta-label">Your question</span>
         <p id="confirmedQuestionText" class="asked-text"></p>
