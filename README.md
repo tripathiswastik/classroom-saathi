@@ -35,36 +35,6 @@ The app has no npm runtime dependencies. To run the automated checks:
 npm test
 ```
 
-## How a lesson works
-
-The student can speak or type. Spoken input is shown for correction before the tutor works on it.
-
-```mermaid
-flowchart TD
-    A[Ask aloud] --> B[Browser speech recognition]
-    B --> D[Review and correct transcript]
-    D --> E[Confirm question]
-    C[Type a question] --> F[Fraction tutor]
-    E --> F
-    F --> G{Supported fraction question?}
-    G -- No --> H[Show a clear limit and example questions]
-    H --> I[Choose an example or ask again]
-    I --> A
-    G -- Yes --> J[Show worked steps and fraction visual]
-    J --> K[Read or hear the explanation]
-    K --> L[Try one practice question by voice or text]
-    L --> M[Check the answer]
-    M --> A
-```
-
-For example, the tutor breaks “What is 1/3 of 3/4?” into the same kind of steps shown in the lesson:
-
-```text
-Start with 3/4  →  take 1/3 of those 3 shaded parts  →  3/12 = 1/4
-```
-
-The tutor uses fixed math rules; it does not send questions to an LLM. When it cannot safely interpret a question, it asks the student to clarify or choose an example.
-
 ## Architecture
 
 ```mermaid
