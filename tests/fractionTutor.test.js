@@ -191,18 +191,96 @@ test('explains simplify and equivalent concepts when no numbers are given', () =
   assert.match(equiv.title, /equivalent/i);
 });
 
-test('does not answer unsupported fraction topics with unrelated basics fallback', () => {
+test('does not answer unsupported non-fraction topics with unrelated basics fallback', () => {
   for (const query of [
-    'How do you multiply fractions?',
     'Fraction ko decimal mein kaise badlein?',
-    'Multiply fractions 3/4 and 2/5',
-    'Divide 3/4 by 1/2'
+    'What is 0.2 × 0.3?',
+    'Convert 3/4 into percentage',
+    'Solve algebra equation 2x + 3 = 7'
   ]) {
     const res = buildFractionLesson(query);
     assert.equal(res.supported, false, `${query} should be marked unsupported`);
     assert.equal(res.topic, 'out_of_scope', `${query} should route to out_of_scope`);
     assert.equal(res.practice, undefined, `${query} should not emit a practice question`);
   }
+});
+
+test('solves BYJU’S and NCERT Hindi PDF fraction multiplication, division, and reciprocals', () => {
+  // BYJU'S / NCERT fraction × fraction and mixed × whole
+  const mulFrac = buildFractionLesson('Multiply fractions 3/4 and 2/5');
+  assert.equal(mulFrac.supported, true);
+  assert.equal(mulFrac.topic, 'multiply');
+  assert.match(mulFrac.explanation, /3\/10/);
+
+  const mulMixed = buildFractionLesson('3 4/15 × 24');
+  assert.equal(mulMixed.supported, true);
+  assert.equal(mulMixed.topic, 'multiply');
+  assert.match(mulMixed.explanation, /78 2\/5|392\/5/);
+
+  const mulConcept = buildFractionLesson('How do you multiply fractions?');
+  assert.equal(mulConcept.supported, true);
+  assert.equal(mulConcept.topic, 'multiply');
+
+  // Hindi NCERT PDF Ex 2.1: 24 का 1/2, 2 3/4 का 1/2, 2 सही 3/4 का 1/2, कार पैट्रोल, आयत क्षेत्रफल
+  const hiKa = buildFractionLesson('24 का 1/2 ज्ञात कीजिए');
+  assert.equal(hiKa.language, 'hindi');
+  assert.equal(hiKa.topic, 'multiply');
+  assert.match(hiKa.explanation, /12/);
+
+  const hiMixedKa = buildFractionLesson('2 3/4 का 1/2 क्या होगा?');
+  assert.equal(hiMixedKa.topic, 'multiply');
+  assert.match(hiMixedKa.explanation, /11\/8/);
+  assert.match(hiMixedKa.explanation, /1 3\/8/);
+
+  const hiSahiKa = buildFractionLesson('2 सही 3/4 का 1/2 ज्ञात कीजिए');
+  assert.equal(hiSahiKa.topic, 'multiply');
+  assert.match(hiSahiKa.explanation, /11\/8/);
+
+  const hiArea = buildFractionLesson('एक आयत की लंबाई 7 1/2 cm एवं चौड़ाई 3 1/2 cm है तो इसका क्षेत्रफल क्या होगा?');
+  assert.equal(hiArea.topic, 'multiply');
+  assert.match(hiArea.explanation, /105\/4/);
+  assert.match(hiArea.explanation, /26 1\/4/);
+
+  const hiCar = buildFractionLesson('एक कार 1 लीटर पैट्रोल में 16 किमी दौड़ती है। 2 3/4 लीटर पैट्रोल में कुल कितनी दूरी तय करेगी?');
+  assert.equal(hiCar.topic, 'multiply');
+  assert.match(hiCar.explanation, /44/);
+
+  // Hindi NCERT PDF Ex 2.2 Q4: कौन बड़ा है: 3/4 का 2/7 अथवा 5/8 का 3/5
+  const hiCmpProd = buildFractionLesson('कौन बड़ा है: 3/4 का 2/7 अथवा 5/8 का 3/5');
+  assert.equal(hiCmpProd.topic, 'compare');
+  assert.match(hiCmpProd.explanation, /5\/8 × 3\/5/);
+
+  // BYJU'S / NCERT division: 3/4 ÷ 1/2, 4 ÷ 2 2/5, 3 1/5 ÷ 1 2/3, 4 1/3 ÷ 3
+  const divFrac = buildFractionLesson('Divide 3/4 by 1/2');
+  assert.equal(divFrac.supported, true);
+  assert.equal(divFrac.topic, 'divide');
+  assert.match(divFrac.explanation, /3\/2|1 1\/2/);
+
+  const divWholeByMixed = buildFractionLesson('4 ÷ 2 2/5');
+  assert.equal(divWholeByMixed.topic, 'divide');
+  assert.match(divWholeByMixed.explanation, /5\/3|1 2\/3/);
+
+  const divMixedByWhole = buildFractionLesson('4 1/3 ÷ 3');
+  assert.equal(divMixedByWhole.topic, 'divide');
+  assert.match(divMixedByWhole.explanation, /13\/9|1 4\/9/);
+
+  const divMixedByMixed = buildFractionLesson('3 1/5 ÷ 1 2/3');
+  assert.equal(divMixedByMixed.topic, 'divide');
+  assert.match(divMixedByMixed.explanation, /48\/25|1 23\/25/);
+
+  // Hindi NCERT PDF Ex 2.3 Q2: व्युत्क्रम (Reciprocal)
+  const hiRec = buildFractionLesson('3/7 का व्युत्क्रम ज्ञात कीजिए');
+  assert.equal(hiRec.topic, 'reciprocal');
+  assert.equal(hiRec.language, 'hindi');
+  assert.match(hiRec.explanation, /7\/3/);
+
+  const hiRecWhole = buildFractionLesson('1/8 का व्युत्क्रम क्या है?');
+  assert.equal(hiRecWhole.topic, 'reciprocal');
+  assert.match(hiRecWhole.explanation, /8/);
+
+  // Devanagari spoken ordinals: एक तिहाई, पंद्रह
+  assert.equal(normalizeSpokenMath('एक तिहाई'), '1/3');
+  assert.equal(normalizeSpokenMath('पंद्रह बटा बीस'), '15/20');
 });
 
 test('keeps compare, basics, fraction-of, subtract-from, and proper-mixed routing distinct', () => {

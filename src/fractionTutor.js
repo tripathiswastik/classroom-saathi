@@ -12,7 +12,7 @@ const HINGLISH_WORDS = new Set([
   'sir', 'madam', 'didi', 'bhai', 'batta', 'batte', 'bate', 'bante', 'butta', 'butte',
   'bade', 'badi', 'bata', 'bataa', 'bataao', 'baare', 'samjhaao', 'likhe', 'likhein', 'chaar', 'paanch', 'chhe', 'saat', 'aath', 'nau', 'dus',
   'badlo', 'badle', 'badlein', 'jod', 'jood', 'jodo', 'jodna', 'ghata', 'ghatao',
-  'ghatana', 'sahi', 'galat', 'jawab', 'bhinn', 'ansh', 'har', 'saral', 'kaat',
+  'ghatana', 'guna', 'bhag', 'vyutkram', 'sahi', 'galat', 'jawab', 'bhinn', 'ansh', 'har', 'saral', 'kaat',
   'kaatein', 'karo', 'karna', 'aasan', 'haan', 'han', 'theek', 'thik'
 ]);
 
@@ -30,31 +30,31 @@ const NUMBER_WORDS = {
   ten: 10, das: 10, dus: 10, 'दस': 10,
   eleven: 11, gyarah: 11, 'ग्यारह': 11,
   twelve: 12, barah: 12, 'बारह': 12,
-  thirteen: 13, terah: 13,
-  fourteen: 14, chaudah: 14,
-  fifteen: 15, pandrah: 15,
-  sixteen: 16, solah: 16,
-  seventeen: 17, satrah: 17,
-  eighteen: 18, atharah: 18,
-  nineteen: 19, unnis: 19,
-  twenty: 20, bees: 20,
+  thirteen: 13, terah: 13, 'तेरह': 13,
+  fourteen: 14, chaudah: 14, 'चौदह': 14,
+  fifteen: 15, pandrah: 15, 'पंद्रह': 15, 'पन्द्रह': 15,
+  sixteen: 16, solah: 16, 'सोलह': 16,
+  seventeen: 17, satrah: 17, 'सत्रह': 17,
+  eighteen: 18, atharah: 18, 'अठारह': 18,
+  nineteen: 19, unnis: 19, 'उन्नीस': 19,
+  twenty: 20, bees: 20, 'बीस': 20,
   'twenty one': 21, 'twenty-one': 21,
-  'twenty four': 24, 'twenty-four': 24,
-  'twenty five': 25, 'twenty-five': 25, pachis: 25,
-  thirty: 30, tees: 30,
-  forty: 40, chalis: 40,
-  fifty: 50, pachas: 50,
-  sixty: 60,
-  seventy: 70, sattar: 70,
-  eighty: 80, assi: 80,
-  ninety: 90, nabbe: 90,
-  hundred: 100, sau: 100
+  'twenty four': 24, 'twenty-four': 24, 'चौबीस': 24,
+  'twenty five': 25, 'twenty-five': 25, pachis: 25, 'पच्चीस': 25,
+  thirty: 30, tees: 30, 'तीस': 30,
+  forty: 40, chalis: 40, 'चालीस': 40,
+  fifty: 50, pachas: 50, 'पचास': 50,
+  sixty: 60, saath: 60, 'साठ': 60,
+  seventy: 70, sattar: 70, 'सत्तर': 70,
+  eighty: 80, assi: 80, 'अस्सी': 80,
+  ninety: 90, nabbe: 90, 'नब्बे': 90,
+  hundred: 100, sau: 100, 'सौ': 100
 };
 
 const ORDINAL_DENOMINATORS = {
-  half: 2, halves: 2, aadha: 2, adha: 2,
-  third: 3, thirds: 3, tihai: 3,
-  fourth: 4, fourths: 4, quarter: 4, quarters: 4, chauthai: 4,
+  half: 2, halves: 2, aadha: 2, adha: 2, 'आधा': 2,
+  third: 3, thirds: 3, tihai: 3, 'तिहाई': 3,
+  fourth: 4, fourths: 4, quarter: 4, quarters: 4, chauthai: 4, 'चौथाई': 4,
   fifth: 5, fifths: 5,
   sixth: 6, sixths: 6,
   seventh: 7, sevenths: 7,
@@ -121,9 +121,9 @@ export function normalizeSpokenMath(text) {
     .replace(/[०-९]/g, (ch) => DEVANAGARI_DIGITS[ch] || ch)
     .trim();
 
-  // Mixed spoken: "2 and 1/3" or "2 sahi 1/3" or "two and one third"
+  // Mixed spoken: "2 and 1/3", "2 sahi 1/3", "2 सही 1/3", or "two and one third"
   out = out.replace(
-    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s+(?:and|sahi)\\s+(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
+    new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s+(?:and|sahi|सही)\\s+(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
     (match, prefix, w, n, ord) => {
       const wn = parseNumberToken(w);
       const nn = parseNumberToken(n);
@@ -142,7 +142,7 @@ export function normalizeSpokenMath(text) {
     }
   );
 
-  // "three fourths", "one half", "two thirds"
+  // "three fourths", "one half", "two thirds", "एक तिहाई"
   out = out.replace(
     new RegExp(`(^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})\\s+(${ORD_TOKEN_PATTERN})(?=$|[\\s.,?!)\\"'\u0964])`, 'gi'),
     (match, prefix, n, ord) => {
@@ -152,9 +152,9 @@ export function normalizeSpokenMath(text) {
     }
   );
 
-  // Standalone "half" / "aadha" / "quarter"
-  out = out.replace(/\b(half|aadha|adha)\b/gi, '1/2');
-  out = out.replace(/\b(quarter|chauthai)\b/gi, '1/4');
+  // Standalone "half" / "aadha" / "आधा" / "quarter" / "चौथाई"
+  out = out.replace(/(^|[\s.,?!("'\u0964])(half|aadha|adha|आधा)(?=$|[\s.,?!)"'\u0964])/gi, (_, p) => `${p}1/2`);
+  out = out.replace(/(^|[\s.,?!("'\u0964])(quarter|chauthai|चौथाई)(?=$|[\s.,?!)"'\u0964])/gi, (_, p) => `${p}1/4`);
 
   // Spoken operators between fractions
   out = out.replace(/\b(plus|jod|jood|jodo|add)\b/gi, '+');
@@ -182,7 +182,7 @@ export function extractFractions(text) {
     });
   }
 
-  const mixedRe = /(\d+)\s+(?:(?:and|sahi)\s+)?(\d+)\s*\/\s*(\d+)/g;
+  const mixedRe = /(\d+)\s+(?:(?:and|sahi|सही)\s+)?(\d+)\s*\/\s*(\d+)/g;
   const usedRanges = [];
   while ((m = mixedRe.exec(normalized)) !== null) {
     const wholeStart = m.index;
@@ -195,7 +195,8 @@ export function extractFractions(text) {
       num: Number.parseInt(m[2], 10),
       den: Number.parseInt(m[3], 10),
       raw: `${m[1]} ${m[2]}/${m[3]}`,
-      index: m.index
+      index: m.index,
+      end: m.index + m[0].length
     });
   }
 
@@ -208,7 +209,8 @@ export function extractFractions(text) {
       num: s.num,
       den: s.den,
       raw: s.raw,
-      index: s.start
+      index: s.start,
+      end: s.end
     });
   }
 
@@ -221,8 +223,12 @@ export function extractFractions(text) {
  * so we never silently drop part of what a student said.
  */
 function hasChainedOrAmbiguousMath(normalized) {
-  return /\d+\s*\/\s*\d+\s*(?:\/|\b(?:by|upon|over|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta)\b|बटा|बट्टा|बटे|बट्टे|बते|बंते|बन्ते)\s*\d+/i.test(normalized)
-    || /\b(?:by|upon|over|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta)\s+\d+\b/i.test(normalized);
+  const isDividePhrase = /(÷|\bdivide|\bdivided|\bdivision|\bbhag|भाग)/i.test(normalized);
+  if (/\d+\s*\/\s*\d+\s*\/\s*\d+/.test(normalized)) return true;
+  if (isDividePhrase) return false;
+  return /\d+\s*\/\s*\d+\s*\b(?:by|upon|over|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta)\b\s*\d+(?!\s*\/)/i.test(normalized)
+    || /\d+\s*\/\s*\d+\s*(?:बटा|बट्टा|बटे|बट्टे|बते|बंते|बन्ते)\s*\d+(?!\s*\/)/i.test(normalized)
+    || /\b(?:by|upon|over|batte|bate|batee|bante|banti|batta|bataa|bata|butte|butta|patte|patta)\s+\d+(?!\s*\/)\b/i.test(normalized);
 }
 
 function hasUnparsedNumberRun(normalized) {
@@ -233,11 +239,35 @@ function hasUnparsedNumberRun(normalized) {
   return /\b\d+(?:\s+\d+)+\b/.test(withoutFractions);
 }
 
-function extractWholeQuantity(normalized) {
+function extractStandaloneWholes(normalized, items) {
+  const results = [];
+  const tokenRe = new RegExp(`(?:^|[\\s.,?!("'\u0964×*÷+-])(${NUM_TOKEN_PATTERN})(?=$|[\\s.,?!)"'\u0964×*÷+-])`, 'gi');
+  let m;
+  while ((m = tokenRe.exec(normalized)) !== null) {
+    const start = m.index + (m[0].length - m[1].length);
+    const end = start + m[1].length;
+    const insideFrac = items.some((it) => start >= it.index && start < it.end);
+    if (insideFrac) continue;
+    const before = normalized.slice(Math.max(0, start - 16), start).toLowerCase();
+    const after = normalized.slice(end, end + 16).toLowerCase();
+    if (/(?:class|कक्षा)\s*$/i.test(before) || /\.\d/.test(after) || /\d\.$/.test(before)) continue;
+    if (/^\s*\//.test(after)) continue;
+    const val = parseNumberToken(m[1]);
+    if (val === null) continue;
+    const isUnitOne = val === 1 && /^\s*(?:litre|liter|litres|liters|लीटर|kg|km|किमी|hour|hours|घंटे|घंटा)(?=$|[\s.,?!)"'\u0964])/i.test(after);
+    results.push({ value: val, index: start, isUnitOne });
+  }
+  const nonUnit = results.filter((r) => !r.isUnitOne && r.value !== 1);
+  if (nonUnit.length > 0) return nonUnit;
+  const nonUnitExplicit = results.filter((r) => !r.isUnitOne);
+  return nonUnitExplicit.length > 0 ? nonUnitExplicit : results;
+}
+
+function extractWholeQuantity(normalized, items = []) {
   const patterns = [
     new RegExp(`\\b(?:had|has|have|owns|owned|bought|got|there are|there were|total of)\\s+(${NUM_TOKEN_PATTERN})(?!\\s*\\/|\\s+(?:${ORD_TOKEN_PATTERN})\\b)(?=\\s|[,.?!\u0964]|$)`, 'i'),
     new RegExp(`\\bof\\s+(${NUM_TOKEN_PATTERN})(?!\\s*\\/|\\s+(?:${ORD_TOKEN_PATTERN})\\b)(?=\\s|[,.?!\u0964]|$)`, 'i'),
-    new RegExp(`(?:^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})(?=\\s+(?:ka|ki|ke)\\s+\\d+\\s*\\/\\s*\\d+)`, 'i')
+    new RegExp(`(?:^|[\\s.,?!("'\u0964])(${NUM_TOKEN_PATTERN})(?=\\s+(?:ka|ki|ke|का|की|के)\\s+\\d+(?:\\s+\\d+)?\\s*\\/\\s*\\d+)`, 'i')
   ];
   for (const pattern of patterns) {
     const match = normalized.match(pattern);
@@ -246,7 +276,8 @@ function extractWholeQuantity(normalized) {
       if (value !== null) return value;
     }
   }
-  return null;
+  const wholes = extractStandaloneWholes(normalized, items);
+  return wholes.length > 0 ? wholes[0].value : null;
 }
 
 /**
@@ -648,6 +679,18 @@ function solveAddSub(f1, f2, op, lang) {
   };
 }
 
+function formatImproperAndMixed(num, den) {
+  if (den === 1) return String(num);
+  const absNum = Math.abs(num);
+  if (absNum > den) {
+    const w = Math.floor(absNum / den);
+    const r = absNum % den;
+    const sign = num < 0 ? '-' : '';
+    return r === 0 ? `${sign}${w}` : `${num}/${den} = ${sign}${w} ${r}/${den}`;
+  }
+  return `${num}/${den}`;
+}
+
 function solveMultiply(f1, f2, lang, wholeQuantity = null) {
   const first = toImproper(f1);
   const second = wholeQuantity === null ? toImproper(f2) : { num: wholeQuantity, den: 1 };
@@ -657,23 +700,26 @@ function solveMultiply(f1, f2, lang, wholeQuantity = null) {
   const answerNum = rawNum / divisor;
   const answerDen = rawDen / divisor;
   const answer = answerDen === 1 ? String(answerNum) : `${answerNum}/${answerDen}`;
+  const mixedExtra = answerDen > 1 && answerNum > answerDen
+    ? ` (${Math.floor(answerNum / answerDen)} ${answerNum % answerDen}/${answerDen})`
+    : '';
   const expression = wholeQuantity === null
     ? `${f1.raw} × ${f2.raw}`
     : `${f1.raw} of ${wholeQuantity}`;
   const calculation = wholeQuantity === null
     ? `${first.num} × ${second.num} over ${first.den} × ${second.den} = ${rawNum}/${rawDen}`
-    : `${wholeQuantity} × ${f1.raw} = ${rawNum}/${rawDen}`;
-  const simplified = rawDen === answerDen ? '' : ` = ${answer}`;
+    : `${wholeQuantity} × ${first.num}/${first.den} = ${rawNum}/${rawDen}`;
+  const simplified = rawDen === answerDen ? mixedExtra : ` = ${answer}${mixedExtra}`;
   const explanation = localized(lang, {
     english: wholeQuantity === null
       ? `To multiply fractions, multiply the top numbers and the bottom numbers: ${calculation}${simplified}.`
-      : `To find ${f1.raw} of ${wholeQuantity}, multiply: ${calculation}${simplified}. So the answer is ${answer}.`,
+      : `To find ${f1.raw} of ${wholeQuantity}, multiply: ${calculation}${simplified}. So the answer is ${answer}${mixedExtra}.`,
     hinglish: wholeQuantity === null
       ? `Fractions multiply karne ke liye upar wale numbers aur neeche wale numbers multiply karo: ${calculation}${simplified}.`
-      : `${wholeQuantity} ka ${f1.raw} nikalne ke liye multiply karo: ${calculation}${simplified}. Jawab ${answer} hai.`,
+      : `${wholeQuantity} ka ${f1.raw} nikalne ke liye multiply karo: ${calculation}${simplified}. Jawab ${answer}${mixedExtra} hai.`,
     hindi: wholeQuantity === null
-      ? `भिन्नों को गुणा करने के लिए अंशों को और हरों को गुणा करें: ${calculation}${simplified}।`
-      : `${wholeQuantity} का ${f1.raw} निकालने के लिए गुणा करें: ${calculation}${simplified}। उत्तर ${answer} है।`
+      ? `भिन्नों को गुणा करने के लिए अंशों का गुणनफल बटा हरों का गुणनफल करें: ${calculation}${simplified}।`
+      : `${wholeQuantity} का ${f1.raw} निकालने के लिए गुणा करें: ${calculation}${simplified}। उत्तर ${answer}${mixedExtra} है।`
   });
 
   return {
@@ -732,10 +778,252 @@ function solveMultiply(f1, f2, lang, wholeQuantity = null) {
           { num: first.num, den: first.den, raw: f1.raw },
           { num: second.num, den: second.den, raw: f2.raw, op: '×' }
         ]
-        : [{ num: f1.num, den: f1.den, raw: `${f1.raw} of ${wholeQuantity}` }],
+        : [{ num: first.num, den: first.den, raw: `${f1.raw} of ${wholeQuantity}` }],
       result: { num: answerNum, den: answerDen },
       label: answer
     }
+  };
+}
+
+function solveMultiplyConcept(lang) {
+  return {
+    supported: true,
+    topic: 'multiply',
+    language: lang,
+    title: localized(lang, {
+      english: 'How to multiply fractions',
+      hinglish: 'Fractions ko multiply kaise karte hain',
+      hindi: 'भिन्नों को गुणा कैसे करते हैं'
+    }),
+    explanation: localized(lang, {
+      english: 'To multiply two fractions, multiply the top numbers (numerators) together and multiply the bottom numbers (denominators) together. If a fraction is mixed, convert it to an improper fraction first.',
+      hinglish: 'Do fractions multiply karne ke liye upar ke numbers (numerators) ko aapas mein aur neeche ke numbers (denominators) ko aapas mein multiply karo. Mixed fraction ho toh pehle improper banao.',
+      hindi: 'दो भिन्नों को गुणा करने के लिए (अंशों का गुणनफल) / (हरों का गुणनफल) करते हैं। यदि मिश्रित भिन्न हो, तो पहले उसे विषम भिन्न में बदलें।'
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 2/3 × 4/5 = (2 × 4)/(3 × 5) = 8/15.',
+      hinglish: 'Example: 2/3 × 4/5 = (2 × 4)/(3 × 5) = 8/15.',
+      hindi: 'उदाहरण: 2/3 × 4/5 = (2 × 4)/(3 × 5) = 8/15।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: What is 1/2 × 3/4?',
+        hinglish: 'Practice: 1/2 × 3/4 kitna hoga?',
+        hindi: 'अभ्यास: 1/2 × 3/4 कितना होगा?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 3,
+      expectedDen: 8,
+      hint: localized(lang, {
+        english: 'Multiply 1 × 3 on top and 2 × 4 on the bottom.',
+        hinglish: 'Upar 1 × 3 aur neeche 2 × 4 multiply karo.',
+        hindi: 'ऊपर 1 × 3 और नीचे 2 × 4 का गुणा करें।'
+      }),
+      visualAfter: buildVisual('single', { num: 3, den: 8 }, null, '3/8')
+    },
+    visual: buildVisual('compare', { num: 2, den: 3 }, { num: 4, den: 5 }, '2/3 × 4/5')
+  };
+}
+
+function solveDivide(f1, f2, lang) {
+  const a = f1.type === 'whole' ? { num: f1.num, den: 1 } : toImproper(f1);
+  const b = f2.type === 'whole' ? { num: f2.num, den: 1 } : toImproper(f2);
+  if (b.num === 0) {
+    return solveZeroDenominator(lang);
+  }
+  const rawNum = a.num * b.den;
+  const rawDen = a.den * b.num;
+  const g = gcd(Math.abs(rawNum), rawDen);
+  const ansNum = rawNum / g;
+  const ansDen = rawDen / g;
+  const ansStr = formatImproperAndMixed(ansNum, ansDen);
+  const flipStr = `${b.den}/${b.num}`;
+
+  return {
+    supported: true,
+    topic: 'divide',
+    language: lang,
+    title: localized(lang, {
+      english: `Dividing ${f1.raw} ÷ ${f2.raw}`,
+      hinglish: `${f1.raw} ÷ ${f2.raw} divide karna`,
+      hindi: `${f1.raw} ÷ ${f2.raw} भाग करना`
+    }),
+    explanation: localized(lang, {
+      english: `To divide by ${f2.raw}, multiply ${f1.raw} by the reciprocal of ${f2.raw} (${flipStr}): ${a.num}/${a.den} × ${flipStr} = ${rawNum}/${rawDen}${g > 1 || ansDen === 1 || ansNum > ansDen ? ` = ${ansStr}` : ''}.`,
+      hinglish: `${f2.raw} se divide karne ke liye ${f1.raw} ko ${f2.raw} ke reciprocal (${flipStr}) se multiply karo: ${a.num}/${a.den} × ${flipStr} = ${rawNum}/${rawDen}${g > 1 || ansDen === 1 || ansNum > ansDen ? ` = ${ansStr}` : ''}.`,
+      hindi: `${f2.raw} से भाग देने के लिए ${f1.raw} को ${f2.raw} के व्युत्क्रम (${flipStr}) से गुणा करें: ${a.num}/${a.den} × ${flipStr} = ${rawNum}/${rawDen}${g > 1 || ansDen === 1 || ansNum > ansDen ? ` = ${ansStr}` : ''}।`
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 1/3 ÷ 6/5 = 1/3 × 5/6 = 5/18.',
+      hinglish: 'Example: 1/3 ÷ 6/5 = 1/3 × 5/6 = 5/18.',
+      hindi: 'उदाहरण: 1/3 ÷ 6/5 = 1/3 × (6/5 का व्युत्क्रम 5/6) = 5/18।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: What is 2/5 ÷ 1/2? (Give an improper fraction in simplest form.)',
+        hinglish: 'Practice: 2/5 ÷ 1/2 kitna hoga? (Simplest fraction mein batao.)',
+        hindi: 'अभ्यास: 2/5 ÷ 1/2 कितना होगा? (सरलतम भिन्न में बताएं।)'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 4,
+      expectedDen: 5,
+      hint: localized(lang, {
+        english: 'Flip 1/2 to 2/1, then multiply: 2/5 × 2/1.',
+        hinglish: '1/2 ko ulat kar 2/1 banao, phir multiply karo: 2/5 × 2/1.',
+        hindi: '1/2 का व्युत्क्रम 2/1 लें और गुणा करें: 2/5 × 2/1।'
+      }),
+      visualAfter: buildVisual('single', { num: 4, den: 5 }, null, '4/5')
+    },
+    visual: buildVisual('compare', { num: a.num, den: a.den }, { num: b.den, den: b.num }, `${f1.raw} × ${flipStr}`)
+  };
+}
+
+function solveDivideConcept(lang) {
+  return {
+    supported: true,
+    topic: 'divide',
+    language: lang,
+    title: localized(lang, {
+      english: 'How to divide fractions',
+      hinglish: 'Fractions ko divide kaise karte hain',
+      hindi: 'भिन्नों को भाग कैसे करते हैं'
+    }),
+    explanation: localized(lang, {
+      english: 'To divide one fraction by another, keep the first fraction, flip the second fraction to its reciprocal (swap top and bottom), and multiply. Convert mixed fractions first.',
+      hinglish: 'Ek fraction ko doosre fraction se divide karne ke liye pehla fraction waisa hi rakho, doosre fraction ko ulat kar (reciprocal) multiply karo. Mixed fraction ho toh pehle improper banao.',
+      hindi: 'एक भिन्न को दूसरी भिन्न से भाग देने के लिए पहली भिन्न को दूसरी भिन्न के व्युत्क्रम (अंश और हर पलटकर) से गुणा करते हैं।'
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 2/3 ÷ 5/7 = 2/3 × 7/5 = 14/15.',
+      hinglish: 'Example: 2/3 ÷ 5/7 = 2/3 × 7/5 = 14/15.',
+      hindi: 'उदाहरण: 2/3 ÷ 5/7 = 2/3 × 7/5 = 14/15।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: What is 2/5 ÷ 1/2?',
+        hinglish: 'Practice: 2/5 ÷ 1/2 kitna hoga?',
+        hindi: 'अभ्यास: 2/5 ÷ 1/2 कितना होगा?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 4,
+      expectedDen: 5,
+      hint: localized(lang, {
+        english: 'Multiply 2/5 by the reciprocal of 1/2 (which is 2/1).',
+        hinglish: '2/5 ko 1/2 ke reciprocal 2/1 se multiply karo.',
+        hindi: '2/5 को 1/2 के व्युत्क्रम 2/1 से गुणा करें।'
+      }),
+      visualAfter: buildVisual('single', { num: 4, den: 5 }, null, '4/5')
+    },
+    visual: buildVisual('compare', { num: 2, den: 3 }, { num: 7, den: 5 }, '2/3 × 7/5')
+  };
+}
+
+function solveReciprocal(frac, lang) {
+  const imp = frac.type === 'whole' ? { num: frac.num, den: 1 } : toImproper(frac);
+  if (imp.num === 0) {
+    return solveZeroDenominator(lang);
+  }
+  const recNum = imp.den;
+  const recDen = imp.num;
+  const kindEn = recDen === 1 ? 'a whole number' : (recNum < recDen ? 'a proper fraction' : 'an improper fraction');
+  const kindHi = recDen === 1 ? 'एक पूर्ण संख्या' : (recNum < recDen ? 'एक उचित भिन्न' : 'एक विषम भिन्न');
+  const recDisplay = recDen === 1 ? String(recNum) : `${recNum}/${recDen}`;
+
+  return {
+    supported: true,
+    topic: 'reciprocal',
+    language: lang,
+    title: localized(lang, {
+      english: `Reciprocal of ${frac.raw}`,
+      hinglish: `${frac.raw} ka reciprocal (vyutkram)`,
+      hindi: `${frac.raw} का व्युत्क्रम`
+    }),
+    explanation: localized(lang, {
+      english: `Swap the top and bottom numbers of ${imp.num}/${imp.den} to get its reciprocal: ${recDisplay} (which is ${kindEn}). Multiplying them gives 1.`,
+      hinglish: `${imp.num}/${imp.den} ke upar aur neeche ke numbers palat do, toh reciprocal ${recDisplay} milta hai. Dono ko multiply karne par 1 aata hai.`,
+      hindi: `${imp.num}/${imp.den} के अंश और हर को परस्पर बदलने पर व्युत्क्रम ${recDisplay} प्राप्त होता है (यह ${kindHi} है)। इनका गुणनफल 1 होता है।`
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: The reciprocal of 3/7 is 7/3 (improper fraction). The reciprocal of 1/8 is 8/1 = 8 (whole number).',
+      hinglish: 'Example: 3/7 ka reciprocal 7/3 hai, aur 1/8 ka reciprocal 8/1 = 8 hai.',
+      hindi: 'उदाहरण: 3/7 का व्युत्क्रम 7/3 (विषम भिन्न) और 1/8 का व्युत्क्रम 8/1 = 8 (पूर्ण संख्या) है।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: What is the reciprocal of 5/8?',
+        hinglish: 'Practice: 5/8 ka reciprocal kya hoga?',
+        hindi: 'अभ्यास: 5/8 का व्युत्क्रम क्या होगा?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 8,
+      expectedDen: 5,
+      hint: localized(lang, {
+        english: 'Swap the numerator (5) and denominator (8).',
+        hinglish: '5 aur 8 ki jagah badal do.',
+        hindi: 'अंश (5) और हर (8) को पलट दें।'
+      }),
+      visualAfter: buildVisual('compare', { num: 5, den: 8 }, { num: 8, den: 5 }, '5/8 ↔ 8/5')
+    },
+    visual: buildVisual('compare', { num: imp.num, den: imp.den }, { num: recNum, den: recDen }, `${imp.num}/${imp.den} ↔ ${recDisplay}`)
+  };
+}
+
+function solveCompareProducts(f1, f2, f3, f4, lang) {
+  const a1 = toImproper(f1);
+  const a2 = toImproper(f2);
+  const b1 = toImproper(f3);
+  const b2 = toImproper(f4);
+  const left = { num: a1.num * a2.num, den: a1.den * a2.den };
+  const right = { num: b1.num * b2.num, den: b1.den * b2.den };
+  const lg = gcd(left.num, left.den);
+  const rg = gcd(right.num, right.den);
+  const ls = { num: left.num / lg, den: left.den / lg };
+  const rs = { num: right.num / rg, den: right.den / rg };
+  const commonDen = lcm(ls.den, rs.den);
+  const lScaled = ls.num * (commonDen / ls.den);
+  const rScaled = rs.num * (commonDen / rs.den);
+  const leftExpr = `${f1.raw} of ${f2.raw}`;
+  const rightExpr = `${f3.raw} of ${f4.raw}`;
+  const winner = lScaled === rScaled
+    ? localized(lang, { english: 'both are equal', hinglish: 'dono barabar hain', hindi: 'दोनों बराबर हैं' })
+    : (lScaled > rScaled ? `${f1.raw} × ${f2.raw}` : `${f3.raw} × ${f4.raw}`);
+
+  return {
+    supported: true,
+    topic: 'compare',
+    language: lang,
+    title: localized(lang, {
+      english: `Comparing ${leftExpr} and ${rightExpr}`,
+      hinglish: `${f1.raw} ka ${f2.raw} aur ${f3.raw} ka ${f4.raw} ki tulna`,
+      hindi: `${f1.raw} का ${f2.raw} और ${f3.raw} का ${f4.raw} की तुलना`
+    }),
+    explanation: localized(lang, {
+      english: `First multiply each pair: ${f1.raw} × ${f2.raw} = ${ls.num}/${ls.den} (= ${lScaled}/${commonDen}) and ${f3.raw} × ${f4.raw} = ${rs.num}/${rs.den} (= ${rScaled}/${commonDen}). So ${winner} is greater.`,
+      hinglish: `Pehle dono ka multiply nikaalo: ${f1.raw} × ${f2.raw} = ${ls.num}/${ls.den} (${lScaled}/${commonDen}) aur ${f3.raw} × ${f4.raw} = ${rs.num}/${rs.den} (${rScaled}/${commonDen}). Isliye ${winner} bada hai.`,
+      hindi: `पहले दोनों का गुणनफल निकालें: ${f1.raw} × ${f2.raw} = ${ls.num}/${ls.den} (${lScaled}/${commonDen}) और ${f3.raw} × ${f4.raw} = ${rs.num}/${rs.den} (${rScaled}/${commonDen})। इसलिए ${winner} बड़ा है।`
+    }),
+    workedExample: localized(lang, {
+      english: 'Worked example: 1/2 of 6/7 = 3/7 and 2/3 of 3/7 = 2/7. Clearly 3/7 > 2/7.',
+      hinglish: 'Example: 6/7 ka 1/2 = 3/7 aur 3/7 ka 2/3 = 2/7. Saaf hai 3/7 > 2/7.',
+      hindi: 'उदाहरण: 6/7 का 1/2 = 3/7 और 3/7 का 2/3 = 2/7। स्पष्ट है 3/7 > 2/7।'
+    }),
+    practice: {
+      prompt: localized(lang, {
+        english: 'Practice: Which fraction is bigger, 2/3 or 3/5?',
+        hinglish: 'Practice: 2/3 aur 3/5 mein se kaunsa fraction bada hai?',
+        hindi: 'अभ्यास: 2/3 और 3/5 में से कौन सा भिन्न बड़ा है?'
+      }),
+      expectedType: 'fraction',
+      expectedNum: 2,
+      expectedDen: 3,
+      hint: localized(lang, {
+        english: 'Change both to denominator 15: 2/3 = 10/15 and 3/5 = 9/15.',
+        hinglish: 'Dono ka denominator 15 banao: 2/3 = 10/15 aur 3/5 = 9/15.',
+        hindi: 'दोनों का हर 15 बनाएं: 2/3 = 10/15 और 3/5 = 9/15।'
+      }),
+      visualAfter: buildVisual('compare', { num: 2, den: 3 }, { num: 3, den: 5 }, '2/3 > 3/5')
+    },
+    visual: buildVisual('compare', ls, rs, `${ls.num}/${ls.den} vs ${rs.num}/${rs.den}`)
   };
 }
 
@@ -1096,9 +1384,9 @@ function outOfScopeResponse(lang) {
       hindi: 'अभी मैं केवल कक्षा 6–8 के भिन्न (Fractions) में मदद कर सकता हूँ'
     }),
     explanation: localized(lang, {
-      english: 'This prototype focuses on fractions. Try simplifying, comparing, adding, subtracting, converting, or finding a fraction of an amount.',
-      hinglish: 'Yeh prototype fractions ke liye hai. Aap fraction simplify, compare, add, subtract, convert, ya kisi amount ka fraction nikalne ke baare mein pooch sakte hain.',
-      hindi: 'यह प्रोटोटाइप भिन्नों के लिए है। आप उन्हें सरल करने, तुलना करने, जोड़ने, घटाने, बदलने या किसी मात्रा का भिन्न निकालने के बारे में पूछ सकते हैं।'
+      english: 'This prototype focuses on Classes 6–8 fractions (not decimals, percentages, or algebra). Try simplifying, comparing, adding, subtracting, multiplying, dividing, reciprocals, or converting mixed fractions.',
+      hinglish: 'Yeh prototype abhi sirf Class 6–8 ke fractions ke liye hai (decimals ya algebra nahi). Aap simplify, compare, add, subtract, multiply, divide, reciprocal, ya mixed fraction ke baare mein pooch sakte hain.',
+      hindi: 'यह प्रोटोटाइप केवल कक्षा 6–8 के भिन्नों (Fractions) के लिए है (दशमलव या बीजगणित नहीं)। आप सरल करने, तुलना, जोड़, घटाव, गुणा, भाग, व्युत्क्रम या मिश्रित भिन्न के बारे में पूछ सकते हैं।'
     }),
     suggestions: [
       'What is 1/4 of 20?',
@@ -1155,8 +1443,9 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return solveZeroDenominator(lang);
   }
 
-  const hasUnsupportedTopic = /(\*|×|÷|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\bdivision\b|\bbhag\b|\breciprocal\b|\bdecimal\b|\bpercent|\bpercentage\b|\bpratishat\b|\bnumber line\b|\bratio\b|\balgebra\b|गुणा|भाग|दशमलव|प्रतिशत)/i.test(lower);
-  if (hasUnsupportedTopic || (items.length >= 2 && /\bdivide\b/i.test(lower))) {
+  const hasUnsupportedTopic = /(\bdecimal\b|\bpercent|\bpercentage\b|\bpratishat\b|\bnumber line\b|\bratio\b|\balgebra\b|दशमलव|प्रतिशत)/i.test(lower)
+    || (/\d+\.\d+/.test(normalized) && items.length === 0);
+  if (hasUnsupportedTopic) {
     return outOfScopeResponse(lang);
   }
 
@@ -1164,14 +1453,43 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return ambiguousFractionResponse(transcript, lang);
   }
 
-  const wantsMixed = /(\bmix\b|mixed|improper|sahi|मिश्र|विषम)/i.test(lower);
+  const wholes = extractStandaloneWholes(normalized, items);
+  const wantsReciprocal = /(reciprocal|vyutkram|pratilom|व्युत्क्रम|प्रतिलोम)/i.test(lower);
+  const wantsDivide = /(÷|\bdivide\b|\bdivided\b|\bdivision\b|\bbhag\b|भाग)/i.test(lower);
+  const wantsMultiply = /(\*|×|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\barea\b|गुणा|गुणनफल|क्षेत्रफल)/i.test(lower);
+  const wantsFractionOf = /\b(?:of|ka|ki|ke)\b|(?:^|[\s\d])(?:का|की|के)(?=$|[\s\d])/i.test(lower);
+  const wantsMixedExplicit = /(\bmix\b|mixed|improper|मिश्र|विषम)/i.test(lower);
+  const wantsMixed = wantsMixedExplicit || /(\bsahi\b|सही)/i.test(lower);
   const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bjood|\bghata|जोड़|घटा)/i.test(lower);
-  const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा)/i.test(lower);
-  const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|divide|सरल)/i.test(lower);
-  const wantsFractionOf = /\b(?:of|ka|ki|ke)\b/i.test(lower);
+  const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा|अथवा)/i.test(lower);
+  const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|सरल|न्यूनतम)/i.test(lower);
   const hasFractionTerm = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
   const hasBasicsCue = /(numerator|denominator|ansh|har|अंश|हर|what is|meaning|define|explain|basics|kya hota|kya hai|ke baare|samjha|bata|क्या होता|क्या है|समझा)/i.test(lower);
   const wantsBasics = hasFractionTerm && hasBasicsCue;
+
+  if (wantsReciprocal) {
+    if (items.length >= 1) return solveReciprocal(items[0], lang);
+    if (wholes.length >= 1) return solveReciprocal({ type: 'whole', num: wholes[0].value, den: 1, raw: String(wholes[0].value) }, lang);
+    return solveReciprocal({ type: 'simple', num: 3, den: 7, raw: '3/7' }, lang);
+  }
+
+  if (wantsDivide) {
+    if (items.length >= 2) {
+      return solveDivide(items[0], items[1], lang);
+    }
+    if (items.length === 1 && wholes.length >= 1) {
+      const w = wholes[0];
+      const wholeItem = { type: 'whole', num: w.value, den: 1, raw: String(w.value) };
+      return w.index < items[0].index
+        ? solveDivide(wholeItem, items[0], lang)
+        : solveDivide(items[0], wholeItem, lang);
+    }
+    return solveDivideConcept(lang);
+  }
+
+  if (items.length === 4 && wantsCompare && wantsFractionOf) {
+    return solveCompareProducts(items[0], items[1], items[2], items[3], lang);
+  }
 
   if (items.length >= 2 && wantsAddSub) {
     const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
@@ -1181,19 +1499,29 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     return solveAddSubMany(items, isSub ? '-' : '+', lang, normalized);
   }
 
-  if (items.length >= 2 && wantsCompare) {
+  if (items.length >= 2 && wantsCompare && !wantsMultiply) {
     return solveCompare(items[0], items[1], lang);
   }
 
-  if (wantsFractionOf && !wantsAddSub && !wantsCompare && !wantsMixed && !wantsSimplify && !wantsBasics && items.length >= 2) {
+  const wantsUnitRateMultiply = wholes.length >= 1 && items.length === 1
+    && /(total|altogether|distance|cover|reads?|lit(?:re|er)s?|hours?|kul|kitni|kitne|कुल|कितनी|कितने|दूरी|लीटर|घंट[ाे])/i.test(lower);
+  const shouldMultiply = wantsMultiply
+    || wantsUnitRateMultiply
+    || (wantsFractionOf && !wantsAddSub && !wantsCompare && !wantsMixedExplicit && !wantsSimplify && !wantsBasics);
+
+  if (shouldMultiply && items.length >= 2) {
     return solveMultiply(items[0], items[1], lang);
   }
 
-  if (wantsFractionOf && !wantsAddSub && !wantsCompare && !wantsMixed && !wantsSimplify && !wantsBasics && items.length === 1) {
-    const quantity = extractWholeQuantity(lower);
+  if (shouldMultiply && items.length === 1) {
+    const quantity = extractWholeQuantity(lower, items);
     if (quantity !== null) {
       return solveMultiply(items[0], null, lang, quantity);
     }
+  }
+
+  if (wantsMultiply && items.length === 0) {
+    return solveMultiplyConcept(lang);
   }
 
   if (items.length >= 1 && wantsMixed) {
