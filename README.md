@@ -37,10 +37,31 @@ npm test
 
 ## How a lesson works
 
-1. The student asks by voice, or types a question.
-2. The app shows the recognized words so the student can correct them before continuing.
-3. A rule-based tutor solves supported fraction questions and shows its steps.
-4. The student can hear the explanation, switch its language, and try one practice question.
+The student can speak or type. Spoken input is shown for correction before the tutor works on it.
+
+```mermaid
+flowchart TD
+    A[Ask aloud] --> B[Browser speech recognition]
+    B --> D[Review and correct transcript]
+    D --> E[Confirm question]
+    C[Type a question] --> F[Fraction tutor]
+    E --> F
+    F --> G{Supported fraction question?}
+    G -- No --> H[Show a clear limit and example questions]
+    H --> I[Choose an example or ask again]
+    I --> A
+    G -- Yes --> J[Show worked steps and fraction visual]
+    J --> K[Read or hear the explanation]
+    K --> L[Try one practice question by voice or text]
+    L --> M[Check the answer]
+    M --> A
+```
+
+For example, the tutor breaks “What is 1/3 of 3/4?” into the same kind of steps shown in the lesson:
+
+```text
+Start with 3/4  →  take 1/3 of those 3 shaded parts  →  3/12 = 1/4
+```
 
 The tutor uses fixed math rules; it does not send questions to an LLM. When it cannot safely interpret a question, it asks the student to clarify or choose an example.
 
@@ -58,7 +79,7 @@ The tutor declines topics such as decimals, percentages, and algebra instead of 
 
 ## Voice and privacy
 
-Voice input and spoken answers use the browser’s Web Speech APIs. Browser and device support, available voices, and recognition accuracy vary. Hinglish recognition uses the browser’s English (India) setting, so check the transcript before asking for an explanation.
+Voice input and spoken answers use the browser’s Web Speech APIs. The microphone flow has been tried on one device; browser and device support, available voices, and recognition accuracy still vary. Hinglish recognition uses the browser’s English (India) setting, so check the transcript before asking for an explanation.
 
 Some browsers send microphone audio to an online speech-recognition service. Classroom Saathi does not save recordings, profiles, or question history on its server. Browser speech services have their own data handling; review the browser provider’s terms before using voice. Use the typed option if voice input is unavailable or preferred.
 
