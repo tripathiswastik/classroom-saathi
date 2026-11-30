@@ -21,8 +21,26 @@
 
     <section id="capabilityBanner" class="notice notice-info hidden" role="status" aria-live="polite"></section>
 
+    <!-- React Bits Stepper: clear 3-step student flow -->
+    <nav id="flowStepper" class="rb-stepper" aria-label="Lesson progress">
+      <div class="rb-step is-active" data-step="1" aria-current="step">
+        <span class="rb-step-dot" aria-hidden="true">1</span>
+        <span class="rb-step-label">Ask</span>
+      </div>
+      <span class="rb-step-line" aria-hidden="true"></span>
+      <div class="rb-step" data-step="2">
+        <span class="rb-step-dot" aria-hidden="true">2</span>
+        <span class="rb-step-label">Check</span>
+      </div>
+      <span class="rb-step-line" aria-hidden="true"></span>
+      <div class="rb-step" data-step="3">
+        <span class="rb-step-dot" aria-hidden="true">3</span>
+        <span class="rb-step-label">Learn &amp; practice</span>
+      </div>
+    </nav>
+
     <!-- Step 1: Ask a question -->
-    <section id="askCard" class="card">
+    <section id="askCard" class="card spotlight-card">
       <div class="card-head">
         <h2>Ask one fraction question</h2>
         <div class="lang-toggle" role="group" aria-label="Speech recognition language">
@@ -36,13 +54,14 @@
       </p>
 
       <div class="voice-stage">
-        <button type="button" id="askVoiceBtn" class="btn-primary btn-hero">
+        <button type="button" id="askVoiceBtn" class="btn-primary btn-hero rb-star-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
             <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
             <line x1="12" y1="19" x2="12" y2="22" />
           </svg>
           <span id="askVoiceLabel">Ask a question</span>
+          <span class="voice-eq" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
         <p id="voiceStatus" class="status-line" role="status" aria-live="polite"></p>
       </div>
@@ -70,7 +89,7 @@
     </section>
 
     <!-- Step 2: Mandatory transcript confirmation -->
-    <section id="confirmCard" class="card hidden" aria-live="polite">
+    <section id="confirmCard" class="card spotlight-card hidden" aria-live="polite">
       <div class="card-head">
         <h2>Check what I heard</h2>
         <span id="confidenceTag" class="meta-label"></span>
@@ -85,7 +104,7 @@
     </section>
 
     <!-- Step 3: Spoken + captioned lesson + visual bar + practice -->
-    <section id="lessonCard" class="card hidden" aria-live="polite">
+    <section id="lessonCard" class="card spotlight-card hidden" aria-live="polite">
       <div class="asked-strip">
         <span class="meta-label">Your question</span>
         <p id="confirmedQuestionText" class="asked-text"></p>

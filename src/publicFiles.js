@@ -4,6 +4,7 @@ const PUBLIC_FILES = new Map([
   ['/styles.css', 'styles.css'],
   ['/src/app.js', 'src/app.js'],
   ['/src/fractionTutor.js', 'src/fractionTutor.js'],
+  ['/src/reactBits.js', 'src/reactBits.js'],
   ['/src/speechAdapter.js', 'src/speechAdapter.js']
 ]);
 

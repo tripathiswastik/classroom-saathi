@@ -9,6 +9,13 @@ import {
   speakText,
   stopSpeech
 } from './speechAdapter.js';
+import {
+  animateContentEnter,
+  attachMagnet,
+  attachSpotlightCards,
+  setStepperPhase,
+  triggerClickSpark
+} from './reactBits.js';
 
 const caps = getSpeechCapabilities();
 
@@ -22,6 +29,7 @@ const state = {
 };
 
 const els = {
+  flowStepper: document.getElementById('flowStepper'),
   exitBtn: document.getElementById('exitBtn'),
   capabilityBanner: document.getElementById('capabilityBanner'),
   askCard: document.getElementById('askCard'),
@@ -106,6 +114,7 @@ function buildBarRow(label, num, den, altColor = false) {
     for (let i = 0; i < safeDen; i += 1) {
       const cell = document.createElement('div');
       cell.className = 'fraction-cell';
+      cell.style.setProperty('--cell-i', String(i));
       if (i < safeNum) {
         cell.classList.add(altColor ? 'shaded-alt' : 'shaded');
       }
@@ -191,6 +200,8 @@ function showConfirmationStep(transcript, confidence = null) {
   els.askCard.classList.add('hidden');
   els.lessonCard.classList.add('hidden');
   els.confirmCard.classList.remove('hidden');
+  setStepperPhase(els.flowStepper, 2);
+  animateContentEnter(els.confirmCard);
 
   els.transcriptEdit.value = transcript;
   els.confidenceTag.textContent = typeof confidence === 'number' && confidence > 0
@@ -226,9 +237,12 @@ function renderLesson(questionText, preferredLang = null) {
   els.askCard.classList.add('hidden');
   els.confirmCard.classList.add('hidden');
   els.lessonCard.classList.remove('hidden');
+  setStepperPhase(els.flowStepper, 3);
+  animateContentEnter(els.lessonCard);
 
   els.confirmedQuestionText.textContent = clean;
   els.lessonTitle.textContent = lesson.title;
+  animateContentEnter(els.lessonTitle, 'rb-blur-enter');
   els.lessonExplanation.textContent = lesson.explanation;
 
   if (lesson.workedExample) {
@@ -289,6 +303,9 @@ function checkPracticeAnswer(rawAnswer) {
   if (result.correct && state.currentLesson.practice.visualAfter) {
     renderVisual(state.currentLesson.practice.visualAfter);
   }
+  if (result.correct) {
+    triggerClickSpark(els.feedbackBox);
+  }
 
   speakLessonAudio(result.feedback, state.currentLesson.language);
 }
@@ -322,6 +339,8 @@ function resetSession() {
   els.confirmCard.classList.add('hidden');
   els.lessonCard.classList.add('hidden');
   els.askCard.classList.remove('hidden');
+  setStepperPhase(els.flowStepper, 1);
+  animateContentEnter(els.askCard);
 }
 
 // Event wiring
@@ -395,12 +414,15 @@ els.confirmTranscriptBtn.addEventListener('click', () => {
     els.confirmAlert.classList.remove('hidden');
     return;
   }
+  triggerClickSpark(els.confirmTranscriptBtn, { sparkCount: 6, sparkRadius: 20 });
   renderLesson(edited);
 });
 
 els.rerecordBtn.addEventListener('click', () => {
   els.confirmCard.classList.add('hidden');
   els.askCard.classList.remove('hidden');
+  setStepperPhase(els.flowStepper, 1);
+  animateContentEnter(els.askCard);
   if (caps.sttAvailable) beginQuestionListening();
 });
 
@@ -474,3 +496,6 @@ els.askDifferentBtn.addEventListener('click', resetSession);
 els.exitBtn.addEventListener('click', resetSession);
 
 initCapabilities();
+attachSpotlightCards('.spotlight-card');
+attachMagnet([els.askVoiceBtn, els.confirmTranscriptBtn]);
+attachMagnet(els.sampleChips, { strength: 0.08, maxOffset: 3 });

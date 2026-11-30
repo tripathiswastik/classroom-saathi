@@ -34,6 +34,8 @@ body {
   margin: 0;
   min-height: 100vh;
   background-color: var(--bg);
+  background-image: radial-gradient(rgba(14, 107, 94, 0.085) 1px, transparent 1px);
+  background-size: 22px 22px;
   color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
   font-size: 16px;
@@ -88,6 +90,8 @@ body {
 }
 
 .card {
+  position: relative;
+  overflow: hidden;
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
@@ -95,6 +99,92 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  box-shadow: 0 2px 10px rgba(26, 34, 31, 0.03);
+}
+
+.card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* React Bits: SpotlightCard */
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(14, 107, 94, 0.06),
+    transparent 65%
+  );
+  transition: opacity 220ms var(--ease);
+}
+
+.spotlight-card[data-spotlight-active="true"]::before {
+  opacity: 1;
+}
+
+/* React Bits: Stepper */
+.rb-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.rb-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: color 180ms var(--ease);
+}
+
+.rb-step-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  background-color: var(--surface-muted);
+  color: var(--ink-secondary);
+  transition: background-color 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease);
+}
+
+.rb-step.is-active {
+  color: var(--ink);
+}
+
+.rb-step.is-active .rb-step-dot {
+  background-color: var(--accent);
+  color: #ffffff;
+  transform: scale(1.06);
+}
+
+.rb-step.is-done {
+  color: var(--accent);
+}
+
+.rb-step.is-done .rb-step-dot {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.rb-step-line {
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
 }
 
 .card-head {
@@ -570,5 +660,178 @@ input[type="text"] {
   }
   .practice-form {
     flex-direction: column;
+  }
+}
+
+/* React Bits: Magnet + StarBorder sheen */
+.rb-magnet {
+  transform: translate3d(var(--magnet-x, 0px), var(--magnet-y, 0px), 0);
+  transition: transform 180ms var(--ease), background-color 140ms var(--ease);
+}
+
+.rb-star-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.rb-star-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.22) 50%,
+    transparent 75%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+.rb-star-btn:hover:not(:disabled)::after {
+  animation: rb-sheen 750ms var(--ease);
+}
+
+/* Voice listening equalizer */
+.voice-eq {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+  margin-left: 4px;
+}
+
+.btn-hero.listening .voice-eq {
+  display: inline-flex;
+}
+
+.voice-eq span {
+  width: 3px;
+  height: 6px;
+  border-radius: 2px;
+  background-color: #ffffff;
+  animation: rb-eq 700ms ease-in-out infinite;
+}
+
+.voice-eq span:nth-child(2) {
+  animation-delay: 140ms;
+}
+
+.voice-eq span:nth-child(3) {
+  animation-delay: 280ms;
+}
+
+/* React Bits: FadeContent & BlurText */
+.rb-fade-enter {
+  animation: rb-fade-up 260ms var(--ease) both;
+}
+
+.rb-blur-enter {
+  animation: rb-blur-in 320ms var(--ease) both;
+}
+
+/* Fraction bar staggered segment entrance */
+.fraction-cell {
+  animation: rb-cell-pop 220ms var(--ease) both;
+  animation-delay: calc(var(--cell-i, 0) * 18ms);
+}
+
+/* React Bits: ClickSpark */
+.rb-spark-layer {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 40;
+}
+
+.rb-spark {
+  position: absolute;
+  left: -1.5px;
+  top: -7px;
+  width: 3px;
+  height: 10px;
+  border-radius: 999px;
+  background-color: var(--spark-color, var(--accent));
+  transform-origin: center 7px;
+  animation: rb-spark-shoot var(--spark-duration, 460ms) cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+@keyframes rb-sheen {
+  to {
+    transform: translateX(110%);
+  }
+}
+
+@keyframes rb-eq {
+  0%, 100% {
+    height: 5px;
+  }
+  50% {
+    height: 14px;
+  }
+}
+
+@keyframes rb-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rb-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(5px);
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes rb-cell-pop {
+  from {
+    opacity: 0;
+    transform: scaleY(0.75);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes rb-spark-shoot {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--spark-angle)) translateY(0) scaleY(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--spark-angle)) translateY(calc(-1 * var(--spark-dist, 24px))) scaleY(0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight-card::before {
+    display: none;
+  }
+  .rb-magnet,
+  .rb-fade-enter,
+  .rb-blur-enter,
+  .fraction-cell,
+  .voice-eq span,
+  .rb-star-btn::after,
+  .rb-spark {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
   }
 }

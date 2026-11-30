@@ -7,6 +7,7 @@ test('serves only the page assets the app needs', () => {
   assert.equal(getPublicAsset('/styles.css'), 'styles.css');
   assert.equal(getPublicAsset('/src/app.js'), 'src/app.js');
   assert.equal(getPublicAsset('/src/fractionTutor.js'), 'src/fractionTutor.js');
+  assert.equal(getPublicAsset('/src/reactBits.js'), 'src/reactBits.js');
   assert.equal(getPublicAsset('/src/speechAdapter.js'), 'src/speechAdapter.js');
 });
 
