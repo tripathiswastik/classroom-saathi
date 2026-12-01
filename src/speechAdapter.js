@@ -125,6 +125,60 @@ export function startSpeechCapture({
   }
 }
 
+const SPEECH_TOKENS = {
+  english: {
+    and: 'and',
+    over: 'over',
+    rangeTo: 'to',
+    times: 'times',
+    divide: 'divided by',
+    plus: 'plus',
+    minus: 'minus',
+    equals: 'equals'
+  },
+  hinglish: {
+    and: 'sahi',
+    over: 'bata',
+    rangeTo: 'se',
+    times: 'guna',
+    divide: 'bhag',
+    plus: 'plus',
+    minus: 'minus',
+    equals: 'barabar'
+  },
+  hindi: {
+    and: 'सही',
+    over: 'बटा',
+    rangeTo: 'से',
+    times: 'गुणा',
+    divide: 'भाग',
+    plus: 'जोड़',
+    minus: 'घटा',
+    equals: 'बराबर'
+  }
+};
+
+/**
+ * Formats fractions and math symbols into unambiguous spoken phrasing
+ * so browser TTS does not misread "3/4" as "third April" or "6–8" as "6 8".
+ */
+export function formatTextForSpeech(text, langMix = 'english') {
+  const tokens = SPEECH_TOKENS[langMix] || SPEECH_TOKENS.english;
+  let out = String(text || '');
+  out = out.replace(/(\d+)\s+(\d+)\s*\/\s*(\d+)/g, `$1 ${tokens.and} $2 ${tokens.over} $3`);
+  out = out.replace(/\)\s*\/\s*\(/g, `) ${tokens.over} (`);
+  out = out.replace(/\)\s*\/\s*(\d+)/g, `) ${tokens.over} $1`);
+  out = out.replace(/(\d+)\s*\/\s*(\d+)/g, `$1 ${tokens.over} $2`);
+  out = out.replace(/(\d+)\s*–\s*(\d+)/g, `$1 ${tokens.rangeTo} $2`);
+  out = out.replace(/(\d)\s+x\s+(\d)/gi, `$1 ${tokens.times} $2`);
+  out = out.replace(/[×*]/g, ` ${tokens.times} `);
+  out = out.replace(/÷/g, ` ${tokens.divide} `);
+  out = out.replace(/\+/g, ` ${tokens.plus} `);
+  out = out.replace(/\s-\s/g, ` ${tokens.minus} `);
+  out = out.replace(/=/g, ` ${tokens.equals} `);
+  return out.replace(/\s+/g, ' ').trim();
+}
+
 export function speakText(text, langMix = 'english', onStateChange, win = typeof window !== 'undefined' ? window : null) {
   if (!win || !win.speechSynthesis || typeof win.SpeechSynthesisUtterance !== 'function') {
     onStateChange?.(false);
@@ -134,7 +188,7 @@ export function speakText(text, langMix = 'english', onStateChange, win = typeof
   const runId = ++speechGeneration;
   try {
     win.speechSynthesis.cancel();
-    const utterance = new win.SpeechSynthesisUtterance(text);
+    const utterance = new win.SpeechSynthesisUtterance(formatTextForSpeech(text, langMix));
     const targetLang = langMix === 'hindi' ? 'hi-IN' : 'en-IN';
     utterance.lang = targetLang;
     utterance.rate = 0.95;

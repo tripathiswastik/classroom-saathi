@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { startSpeechCapture, speakText, stopSpeech } from '../src/speechAdapter.js';
+import { formatTextForSpeech, startSpeechCapture, speakText, stopSpeech } from '../src/speechAdapter.js';
 
 test('startSpeechCapture ignores aborted error and late callbacks after cancel()', () => {
   const instances = [];
@@ -84,4 +84,19 @@ test('speakText isolates cancelled previous utterance errors from active utteran
       resolve();
     }, 10);
   });
+});
+
+test('formatTextForSpeech converts fractions and operators cleanly for English, Hinglish, and Hindi TTS', () => {
+  assert.equal(
+    formatTextForSpeech('Classes 6–8: 1/2 × 3/4 = 3/8', 'english'),
+    'Classes 6 to 8: 1 over 2 times 3 over 4 equals 3 over 8'
+  );
+  assert.equal(
+    formatTextForSpeech('9 × 5/6 = 45/6 = 15/2 (7 1/2)', 'hindi'),
+    '9 गुणा 5 बटा 6 बराबर 45 बटा 6 बराबर 15 बटा 2 (7 सही 1 बटा 2)'
+  );
+  assert.equal(
+    formatTextForSpeech('1 3/4 = (1 × 4 + 3)/4 = 7/4', 'hinglish'),
+    '1 sahi 3 bata 4 barabar (1 guna 4 plus 3) bata 4 barabar 7 bata 4'
+  );
 });

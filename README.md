@@ -58,8 +58,8 @@ flowchart LR
 
 - Fraction basics and numerator/denominator concepts
 - Simplifying and comparing fractions, including comparing products
-- Addition and subtraction with like or unlike denominators, mixed fractions, whole numbers, and multi-term expressions
-- Multiplication, including finding a fraction of a whole number or another fraction
+- Addition and subtraction with like or unlike denominators, mixed fractions, whole numbers, remaining/left word problems, and multi-term expressions
+- Multiplication, including `×` / `x` / `into`, and finding a fraction of a whole number or another fraction
 - Area and unit-rate word problems
 - Division, reciprocals, and divide-by-zero checks
 - Mixed and improper fraction conversion
@@ -77,7 +77,7 @@ Some browsers send microphone audio to an online speech-recognition service. Cla
 - `index.html`, `styles.css` — the responsive interface
 - `src/app.js` — screen flow, voice controls, and practice interaction
 - `src/fractionTutor.js` — fraction parsing, explanations, and answer checking
-- `src/speechAdapter.js` — browser speech recognition and speech synthesis
+- `src/speechAdapter.js` — browser speech recognition, fraction-aware speech formatting, and speech synthesis
 - `src/reactBits.js` — small, dependency-free interface motion helpers
 - `src/publicFiles.js`, `server.js` — static asset allowlist and local web server
 - `Dockerfile`, `docker-compose.yml` — container setup

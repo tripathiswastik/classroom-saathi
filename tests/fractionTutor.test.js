@@ -484,3 +484,20 @@ test('emits stepped fraction_of_area visual for proper fraction-of problems like
   assert.deepEqual(res.visual.inner, { num: 1, den: 3, raw: '1/3' });
   assert.deepEqual(res.visual.result, { num: 1, den: 4 });
 });
+
+test('handles ASR lowercase x multiplication, tank subtraction word problems, and echoed practice words', () => {
+  const mulX = buildFractionLesson('2 / 3 x 9 / 10');
+  assert.equal(mulX.supported, true);
+  assert.equal(mulX.topic, 'multiply');
+  assert.match(mulX.explanation, /3\/5/);
+
+  const tankLeft = buildFractionLesson('a tank is 7/8 full and after 1/3 of a full tank how much of the tank is left');
+  assert.equal(tankLeft.supported, true);
+  assert.equal(tankLeft.topic, 'add_sub');
+  assert.match(tankLeft.explanation, /13\/24/);
+
+  const bottleLesson = buildFractionLesson('Ek botal mein 2/5 litre juice aata hai to aisi 10 botalon mein kul kitna litre juice hoga');
+  assert.equal(bottleLesson.supported, true);
+  assert.equal(bottleLesson.topic, 'multiply');
+  assert.equal(evaluatePracticeAnswer('Panch Panch', bottleLesson.practice, 'hindi').correct, true);
+});

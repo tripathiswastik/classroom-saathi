@@ -159,7 +159,8 @@ export function normalizeSpokenMath(text) {
   out = out.replace(/(^|[\s.,?!("'\u0964])(half|aadha|adha|आधा)(?=$|[\s.,?!)"'\u0964])/gi, (_, p) => `${p}1/2`);
   out = out.replace(/(^|[\s.,?!("'\u0964])(quarter|chauthai|चौथाई)(?=$|[\s.,?!)"'\u0964])/gi, (_, p) => `${p}1/4`);
 
-  // Spoken operators between fractions
+  // Spoken operators between fractions or numbers
+  out = out.replace(/(\d)\s+x\s+(\d)/gi, '$1 × $2');
   out = out.replace(/\b(plus|jod|jood|jodo|add)\b/gi, '+');
   out = out.replace(/\b(minus|ghata|ghatao|subtract)\b/gi, '-');
 
@@ -1485,11 +1486,14 @@ export function buildFractionLesson(transcript, preferredLang = null) {
   const wholes = extractStandaloneWholes(normalized, items);
   const wantsReciprocal = /(reciprocal|vyutkram|pratilom|व्युत्क्रम|प्रतिलोम)/i.test(lower);
   const wantsDivide = /(÷|\bdivide\b|\bdivided\b|\bdivision\b|\bbhag\b|भाग)/i.test(lower);
-  const wantsMultiply = /(\*|×|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\barea\b|गुणा|गुणनफल|क्षेत्रफल)/i.test(lower);
+  const wantsMultiply = /(\*|×|\bmultiply\b|\bmultiplication\b|\bproduct\b|\btimes\b|\bguna\b|\barea\b|गुणा|गुणनफल|क्षेत्रफल)/i.test(lower)
+    || /\d\s*x\s*\d/i.test(lower)
+    || (!wantsDivide && /\d\s+into\s+\d/i.test(lower));
   const wantsFractionOf = /\b(?:of|ka|ki|ke)\b|(?:^|[\s\d])(?:का|की|के)(?=$|[\s\d])/i.test(lower);
   const wantsMixedExplicit = /(\bmix\b|mixed|improper|मिश्र|विषम)/i.test(lower);
   const wantsMixed = wantsMixedExplicit || /(\bsahi\b|सही)/i.test(lower);
-  const wantsAddSub = /(\+|-|\badd\b|\bsum\b|\bsubtract\b|\bjod|\bjood|\bghata|जोड़|घटा)/i.test(lower);
+  const wantsSubtractionCue = /(-|\bsubtract\b|\bghata|\bleft\b|\bremaining\b|\bbach(?:a|i|e)\b|घटा|बचा|बची|बचे|शेष)/i.test(lower);
+  const wantsAddSub = /(\+|\badd\b|\bsum\b|\bjod|\bjood|जोड़)/i.test(lower) || wantsSubtractionCue;
   const wantsCompare = /(compare|equal|equivalent|same|bigger|larger|greater|smaller|less|barabar|bada|chhota|chota|tulna|बराबर|बड़ा|छोटा|अथवा)/i.test(lower);
   const wantsSimplify = /(simplify|simple|lowest|reduce|shortest|saral|kaat|kat|सरल|न्यूनतम)/i.test(lower);
   const hasFractionTerm = /(fraction|fractions|numerator|denominator|bhinn|ansh|har|भिन्न|अंश|हर)/i.test(lower);
@@ -1528,7 +1532,7 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     if (wholes.length > 0) {
       return ambiguousFractionResponse(transcript, lang);
     }
-    const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
+    const isSub = wantsSubtractionCue;
     if (isSub && items.length === 2 && /\bsubtract\b[\s\S]*\bfrom\b/i.test(transcript)) {
       return solveAddSub(items[1], items[0], '-', lang);
     }
@@ -1537,7 +1541,7 @@ export function buildFractionLesson(transcript, preferredLang = null) {
 
   if (items.length === 1 && wantsAddSub) {
     if (wholes.length === 1) {
-      const isSub = /(-|\bsubtract\b|\bghata|घटा)/i.test(lower);
+      const isSub = wantsSubtractionCue;
       const w = wholes[0];
       const wholeItem = { type: 'whole', num: w.value, den: 1, raw: String(w.value) };
       if (isSub && /\bsubtract\b[\s\S]*\bfrom\b/i.test(transcript)) {
@@ -1631,6 +1635,11 @@ export function buildFractionLesson(transcript, preferredLang = null) {
 export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
   const cleaned = normalizeSpokenMath(rawAnswer).trim();
   const bareCleaned = cleaned.replace(/[.,?!\u0964]+$/g, '').trim();
+  const echoTokens = bareCleaned.split(/\s+/).filter(Boolean);
+  const collapsedWhole = echoTokens.length >= 2
+    && echoTokens.every((tok) => tok.toLowerCase() === echoTokens[0].toLowerCase())
+    ? echoTokens[0]
+    : bareCleaned;
   const { items } = extractFractions(cleaned);
 
   if (practice.expectedType === 'number') {
@@ -1645,9 +1654,9 @@ export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
         })
       };
     }
-    const wholeMatch = bareCleaned.match(/^\d+$/);
-    const wordVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(bareCleaned);
-    const anyMatch = wordVal !== null ? null : bareCleaned.match(/\d+/);
+    const wholeMatch = collapsedWhole.match(/^\d+$/);
+    const wordVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(collapsedWhole);
+    const anyMatch = wordVal !== null ? null : collapsedWhole.match(/\d+/);
     const val = wordVal !== null ? wordVal : (anyMatch ? Number.parseInt(anyMatch[0], 10) : null);
     if (val === null) {
       return {
@@ -1680,8 +1689,8 @@ export function evaluatePracticeAnswer(rawAnswer, practice, lang = 'english') {
 
   if (items.length === 0) {
     if (practice.expectedType === 'fraction' && practice.expectedDen === 1) {
-      const wholeMatch = bareCleaned.match(/^\d+$/);
-      const wholeVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(bareCleaned);
+      const wholeMatch = collapsedWhole.match(/^\d+$/);
+      const wholeVal = wholeMatch ? Number.parseInt(wholeMatch[0], 10) : parseNumberToken(collapsedWhole);
       if (wholeVal !== null) {
         const correct = wholeVal === practice.expectedNum;
         return {
