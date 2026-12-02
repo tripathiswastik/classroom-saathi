@@ -586,6 +586,22 @@ input[type="text"] {
   color: var(--ink);
 }
 
+.source-note {
+  margin: 0;
+  padding: 8px 12px;
+  background-color: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.source-note.is-ungrounded {
+  background-color: var(--warn-bg);
+  border-color: rgba(217, 119, 6, 0.28);
+  color: var(--warn-ink);
+}
+
 /* Signature visual moment: Fraction bar diagram */
 .visual-stage {
   border: 1px solid var(--border);
@@ -710,6 +726,33 @@ input[type="text"] {
 
 .footer-actions {
   padding-top: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.footer-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.workflow-drawer {
+  background-color: var(--surface-muted);
+  border-color: var(--border);
+}
+
+.select-control {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-control);
+  padding: 8px 10px;
 }
 
 .privacy-note {

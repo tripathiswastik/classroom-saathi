@@ -15,6 +15,12 @@ import {
   setStepperPhase,
   syncSegmentedGlider
 } from './reactBits.js';
+import {
+  buildPilotIssueRecord,
+  buildSheetCsvRow,
+  buildTeacherShareSummary,
+  buildWhatsAppDraftUrl
+} from './workflowHelpers.js';
 
 const caps = getSpeechCapabilities();
 
@@ -27,6 +33,7 @@ const state = {
   confirmedQuestion: '',
   currentLesson: null,
   practiceScoredForLesson: false,
+  lastPracticeOutcome: 'not_attempted',
   solvedCount: 0,
   lastSpokenAudioText: '',
   lastLanguageMix: 'english'
@@ -61,6 +68,7 @@ const els = {
   audioNotice: document.getElementById('audioNotice'),
   lessonExplanation: document.getElementById('lessonExplanation'),
   lessonExample: document.getElementById('lessonExample'),
+  lessonSource: document.getElementById('lessonSource'),
   fractionVisual: document.getElementById('fractionVisual'),
   suggestionsBlock: document.getElementById('suggestionsBlock'),
   suggestionChips: document.getElementById('suggestionChips'),
@@ -78,7 +86,21 @@ const els = {
   feedbackBox: document.getElementById('feedbackBox'),
   feedbackText: document.getElementById('feedbackText'),
   newQuestionBtn: document.getElementById('newQuestionBtn'),
-  askDifferentBtn: document.getElementById('askDifferentBtn')
+  askDifferentBtn: document.getElementById('askDifferentBtn'),
+  toggleShareBtn: document.getElementById('toggleShareBtn'),
+  toggleIssueBtn: document.getElementById('toggleIssueBtn'),
+  workflowDrawer: document.getElementById('workflowDrawer'),
+  workflowPreview: document.getElementById('workflowPreview'),
+  copySummaryBtn: document.getElementById('copySummaryBtn'),
+  openWhatsAppBtn: document.getElementById('openWhatsAppBtn'),
+  downloadCsvBtn: document.getElementById('downloadCsvBtn'),
+  workflowStatus: document.getElementById('workflowStatus'),
+  issueDrawer: document.getElementById('issueDrawer'),
+  issueReasonSelect: document.getElementById('issueReasonSelect'),
+  issueNoteInput: document.getElementById('issueNoteInput'),
+  downloadIssueBtn: document.getElementById('downloadIssueBtn'),
+  copyIssueBtn: document.getElementById('copyIssueBtn'),
+  issueStatus: document.getElementById('issueStatus')
 };
 
 const PHASE_STEPS = { ask: 1, confirm: 2, lesson: 3 };
@@ -325,6 +347,7 @@ function renderLesson(questionText, preferredLang = null, { focusLesson = true }
   state.confirmedQuestion = clean;
   state.currentLesson = lesson;
   state.practiceScoredForLesson = false;
+  state.lastPracticeOutcome = 'not_attempted';
   syncLessonLangPills(lesson.language);
 
   setPhase('lesson');
@@ -340,6 +363,25 @@ function renderLesson(questionText, preferredLang = null, { focusLesson = true }
   } else {
     els.lessonExample.classList.add('hidden');
   }
+
+  const ref = lesson.curriculumRef;
+  if (ref) {
+    els.lessonSource.textContent = ref.grounded
+      ? `Source: ${ref.source} · ${ref.section}`
+      : ref.snippet;
+    els.lessonSource.classList.toggle('is-ungrounded', !ref.grounded);
+    els.lessonSource.classList.remove('hidden');
+  } else {
+    els.lessonSource.classList.add('hidden');
+  }
+
+  els.workflowDrawer.classList.add('hidden');
+  els.issueDrawer.classList.add('hidden');
+  els.toggleShareBtn.setAttribute('aria-expanded', 'false');
+  els.toggleIssueBtn.setAttribute('aria-expanded', 'false');
+  els.workflowStatus.textContent = '';
+  els.issueStatus.textContent = '';
+  els.issueNoteInput.value = '';
 
   renderVisual(lesson.visual || null);
 
@@ -402,6 +444,7 @@ function checkPracticeAnswer(rawAnswer) {
   els.feedbackBox.classList.add(result.correct ? 'ok' : 'retry');
 
   if (result.correct) {
+    state.lastPracticeOutcome = 'correct';
     if (!state.practiceScoredForLesson) {
       state.practiceScoredForLesson = true;
       state.solvedCount += 1;
@@ -409,6 +452,7 @@ function checkPracticeAnswer(rawAnswer) {
     }
     els.feedbackText.textContent = `You got it! ${result.feedback}`;
   } else {
+    state.lastPracticeOutcome = 'needs_retry';
     els.feedbackText.textContent = result.feedback;
   }
 
@@ -426,6 +470,7 @@ function resetSession({ clearScore = false } = {}) {
   state.confirmedQuestion = '';
   state.currentLesson = null;
   state.practiceScoredForLesson = false;
+  state.lastPracticeOutcome = 'not_attempted';
   if (clearScore) {
     state.solvedCount = 0;
     updateSessionBadge();
@@ -441,6 +486,12 @@ function resetSession({ clearScore = false } = {}) {
   els.practiceVoiceStatus.classList.remove('error');
   els.confirmAlert.classList.add('hidden');
   els.practiceVoiceConfirm.classList.add('hidden');
+  els.workflowDrawer.classList.add('hidden');
+  els.issueDrawer.classList.add('hidden');
+  els.workflowPreview.value = '';
+  els.workflowStatus.textContent = '';
+  els.issueNoteInput.value = '';
+  els.issueStatus.textContent = '';
 
   setPhase('ask');
   if (!els.askVoiceBtn.disabled) {
@@ -617,6 +668,104 @@ els.practiceForm.addEventListener('submit', (e) => {
   const val = els.practiceInput.value.trim();
   if (!val) return;
   checkPracticeAnswer(val);
+});
+
+async function copyTextSafe(text, statusEl, okMessage) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      statusEl.textContent = okMessage;
+      return;
+    }
+  } catch {
+    // Fallback below if clipboard API is restricted
+  }
+  statusEl.textContent = 'Copy unavailable here — select the text above or use download.';
+}
+
+function downloadTextFile(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+els.toggleShareBtn.addEventListener('click', () => {
+  const isHidden = els.workflowDrawer.classList.toggle('hidden');
+  els.toggleShareBtn.setAttribute('aria-expanded', String(!isHidden));
+  if (!isHidden && state.currentLesson) {
+    els.issueDrawer.classList.add('hidden');
+    els.toggleIssueBtn.setAttribute('aria-expanded', 'false');
+    els.workflowPreview.value = buildTeacherShareSummary({
+      question: state.confirmedQuestion,
+      lesson: state.currentLesson,
+      practiceOutcome: state.lastPracticeOutcome
+    });
+    els.workflowStatus.textContent = '';
+    els.workflowPreview.focus();
+  }
+});
+
+els.copySummaryBtn.addEventListener('click', () => {
+  copyTextSafe(els.workflowPreview.value, els.workflowStatus, 'Summary copied — ready to paste into WhatsApp or notes.');
+});
+
+els.openWhatsAppBtn.addEventListener('click', () => {
+  const text = els.workflowPreview.value.trim();
+  if (!text) return;
+  window.open(buildWhatsAppDraftUrl(text), '_blank', 'noopener,noreferrer');
+  els.workflowStatus.textContent = 'Opened WhatsApp draft — review before pressing send.';
+});
+
+els.downloadCsvBtn.addEventListener('click', () => {
+  if (!state.currentLesson) return;
+  const csv = buildSheetCsvRow({
+    question: state.confirmedQuestion,
+    lesson: state.currentLesson,
+    practiceOutcome: state.lastPracticeOutcome
+  });
+  downloadTextFile('classroom-saathi-log.csv', `\uFEFF${csv}`, 'text/csv;charset=utf-8');
+  els.workflowStatus.textContent = 'Downloaded CSV row for Excel or Google Sheets.';
+});
+
+els.toggleIssueBtn.addEventListener('click', () => {
+  const isHidden = els.issueDrawer.classList.toggle('hidden');
+  els.toggleIssueBtn.setAttribute('aria-expanded', String(!isHidden));
+  if (!isHidden) {
+    els.workflowDrawer.classList.add('hidden');
+    els.toggleShareBtn.setAttribute('aria-expanded', 'false');
+    els.issueStatus.textContent = '';
+    els.issueReasonSelect.focus();
+  }
+});
+
+function currentIssuePayload() {
+  return JSON.stringify(
+    buildPilotIssueRecord({
+      question: state.confirmedQuestion,
+      lesson: state.currentLesson,
+      issueType: els.issueReasonSelect.value,
+      note: els.issueNoteInput.value
+    }),
+    null,
+    2
+  );
+}
+
+els.downloadIssueBtn.addEventListener('click', () => {
+  if (!state.currentLesson) return;
+  downloadTextFile('classroom-saathi-issue.json', `${currentIssuePayload()}\n`, 'application/json;charset=utf-8');
+  els.issueStatus.textContent = 'Saved issue report JSON for the weekly accuracy review.';
+});
+
+els.copyIssueBtn.addEventListener('click', () => {
+  if (!state.currentLesson) return;
+  copyTextSafe(currentIssuePayload(), els.issueStatus, 'Issue report JSON copied.');
 });
 
 els.newQuestionBtn.addEventListener('click', () => resetSession({ clearScore: false }));

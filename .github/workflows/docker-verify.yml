@@ -19,8 +19,10 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Run unit tests
-        run: node --test tests/*.test.js
+      - name: Run unit tests & real-question accuracy eval
+        run: |
+          node --test tests/*.test.js
+          node eval/run_eval.mjs
 
       - name: Start app with Docker Compose (no .env, no secrets)
         run: docker compose up --build -d
@@ -37,9 +39,12 @@ jobs:
           curl -fsS http://localhost:3000/ | grep -q 'Classroom Saathi'
           curl -fsS http://localhost:3000/styles.css >/dev/null
           curl -fsS http://localhost:3000/src/app.js >/dev/null
+          curl -fsS http://localhost:3000/src/curriculumBank.js >/dev/null
           curl -fsS http://localhost:3000/src/reactBits.js >/dev/null
           curl -fsS http://localhost:3000/src/fractionTutor.js >/dev/null
+          curl -fsS http://localhost:3000/src/workflowHelpers.js >/dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/server.js)" = "404"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/eval/real_questions.json)" = "404"
           test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3000/.env)" = "404"
 
       - name: Show container logs on failure

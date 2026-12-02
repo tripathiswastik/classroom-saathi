@@ -29,10 +29,11 @@ To run with Node.js instead, use Node.js 22 or newer:
 npm start
 ```
 
-The app has no npm runtime dependencies. To run the automated checks:
+The app has no npm runtime dependencies. To run the automated checks and real-question accuracy eval:
 
 ```bash
 npm test
+npm run eval
 ```
 
 ## Architecture
@@ -75,15 +76,24 @@ Some browsers send microphone audio to an online speech-recognition service. Cla
 ## Project files
 
 - `index.html`, `styles.css` — the responsive interface
-- `src/app.js` — screen flow, voice controls, and practice interaction
+- `src/app.js` — screen flow, voice controls, human-approved share/issue drawers, and practice interaction
+- `src/curriculumBank.js` — grounded NCERT Classes 6–8 Fractions source bank and citation lookup
 - `src/fractionTutor.js` — fraction parsing, explanations, and answer checking
 - `src/speechAdapter.js` — browser speech recognition, fraction-aware speech formatting, and speech synthesis
+- `src/workflowHelpers.js` — human-approved WhatsApp summary, Sheet CSV export, and pilot issue report builders
 - `src/reactBits.js` — small, dependency-free interface motion helpers
 - `src/publicFiles.js`, `server.js` — static asset allowlist and local web server
+- `eval/` — 24-question real-user evaluation harness (`eval/real_questions.json`, `eval/run_eval.mjs`) and weekly error log (`eval/failure_log.md`)
 - `Dockerfile`, `docker-compose.yml` — container setup
 - `.github/workflows/` — Pages deployment and Docker verification
-- `tests/` — tutor, speech, and static-file tests
+- `tests/` — tutor, speech, curriculum, workflow, and static-file tests
 - `docs/demo-script.md`, `Classroom-Saathi-Pitch-Deck.pdf` — demo and pitch materials
+
+## Accuracy & weekly pilot workflow
+
+1. **Grounded answers & citations**: Each lesson retrieves a matching NCERT Classes 6–8 Fractions reference from `src/curriculumBank.js` and displays the chapter/section on the lesson card. Out-of-scope questions return an ungrounded boundary notice instead of guessing.
+2. **Human-approved daily sharing**: After a lesson, teachers or students can review and edit a plain summary in `Teacher log / WhatsApp` before copying it, opening a WhatsApp draft, or downloading a single Sheet `.csv` row.
+3. **24-question accuracy gate & weekly error log**: `Flag wrong answer` exports a structured JSON case matching `eval/real_questions.json`. New bug traces are logged in `eval/failure_log.md`, fixed in `src/fractionTutor.js`, and gated by `npm run eval` in CI before deploying.
 
 ## Deployment
 

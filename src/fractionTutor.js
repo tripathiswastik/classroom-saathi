@@ -3,6 +3,8 @@
  * Pure, dependency-free ES module supporting English, Hinglish, and Hindi.
  */
 
+import { retrieveCurriculumReference } from './curriculumBank.js';
+
 export const MAX_TRANSCRIPT_CHARS = 500;
 export const MAX_OPERANDS = 8;
 
@@ -1459,6 +1461,14 @@ export function buildFractionLesson(transcript, preferredLang = null) {
     : null;
   const rawText = String(transcript || '');
   const lang = validLang || detectLanguageMix(rawText.slice(0, MAX_TRANSCRIPT_CHARS));
+  const lesson = resolveFractionLesson(transcript, rawText, lang);
+  return {
+    ...lesson,
+    curriculumRef: retrieveCurriculumReference(lesson.topic, rawText, lesson.language || lang)
+  };
+}
+
+function resolveFractionLesson(transcript, rawText, lang) {
   if (rawText.trim().length > MAX_TRANSCRIPT_CHARS) {
     return ambiguousFractionResponse('', lang);
   }

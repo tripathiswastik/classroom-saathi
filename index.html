@@ -161,6 +161,7 @@
       <div class="captions-box ms-stagger">
         <p id="lessonExplanation" class="body-copy"></p>
         <p id="lessonExample" class="example-copy"></p>
+        <p id="lessonSource" class="source-note hidden"></p>
       </div>
 
       <div id="fractionVisual" class="visual-stage ms-stagger" aria-label="Fraction bar diagram"></div>
@@ -213,6 +214,41 @@
 
       <div class="footer-actions">
         <button type="button" id="askDifferentBtn" class="btn-link">Ask a different question</button>
+        <div class="footer-tools">
+          <button type="button" id="toggleShareBtn" class="btn-link" aria-expanded="false">Teacher log / WhatsApp</button>
+          <button type="button" id="toggleIssueBtn" class="btn-link" aria-expanded="false">Flag wrong answer</button>
+        </div>
+      </div>
+
+      <!-- Stage 3: Human-approved WhatsApp / Sheet summary (never sent automatically) -->
+      <div id="workflowDrawer" class="sub-confirm workflow-drawer hidden">
+        <p class="field-label">Review before sharing or exporting (nothing is sent automatically)</p>
+        <textarea id="workflowPreview" rows="4" maxlength="700" aria-label="Edit lesson summary before sharing"></textarea>
+        <div class="action-row">
+          <button type="button" id="copySummaryBtn" class="btn-primary btn-compact">Copy summary</button>
+          <button type="button" id="openWhatsAppBtn" class="btn-secondary btn-compact">Open WhatsApp draft</button>
+          <button type="button" id="downloadCsvBtn" class="btn-secondary btn-compact">Download Sheet (.csv)</button>
+        </div>
+        <p id="workflowStatus" class="status-line" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Stage 4: Weekly pilot accuracy & issue log -->
+      <div id="issueDrawer" class="sub-confirm issue-drawer hidden">
+        <p class="field-label">Report what went wrong so we can add it to the weekly 20+ question check</p>
+        <label for="issueReasonSelect" class="sr-only">Issue category</label>
+        <select id="issueReasonSelect" class="select-control">
+          <option value="misheard_speech">Speech-to-text misheard a number or word</option>
+          <option value="wrong_answer_or_step">Wrong math answer or confusing step</option>
+          <option value="language_issue">Hindi / Hinglish phrasing sounded unnatural</option>
+          <option value="visual_mismatch">Fraction visual did not match the problem</option>
+          <option value="scope_boundary">Should have answered or should have refused</option>
+        </select>
+        <input type="text" id="issueNoteInput" maxlength="200" placeholder="Optional note (e.g. expected 3/5 instead of...)" />
+        <div class="action-row">
+          <button type="button" id="downloadIssueBtn" class="btn-primary btn-compact">Download issue log (.json)</button>
+          <button type="button" id="copyIssueBtn" class="btn-secondary btn-compact">Copy JSON</button>
+        </div>
+        <p id="issueStatus" class="status-line" role="status" aria-live="polite"></p>
       </div>
     </section>
 
